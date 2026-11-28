@@ -289,8 +289,8 @@ public class ModelMovement : MonoBehaviour
         isDragging = true;
         draggedRenderers = model.GetComponentsInChildren<Renderer>();
 
-        // Ground height is where the model's bottom sits, not its pivot (pivots are often above or below the mesh base)
-        baseGroundY = model.position.y - GetPivotHeightAboveBottom(model);
+        // Ground height under the model (its bottom is put there while dragging, whatever height it had before)
+        baseGroundY = GroundSurface.HeightAt(model.position, model.position.y - GetPivotHeightAboveBottom(model));
 
         SelectModel(model);
 
@@ -357,35 +357,6 @@ public class ModelMovement : MonoBehaviour
         Vector2 pointerPosition = GetPointerPosition();
         Ray ray = cam.ScreenPointToRay(pointerPosition);
 
-        // Raycast against scene to find the ground plane ONLY
-        RaycastHit[] hits = Physics.RaycastAll(ray, 1000f);
-        bool hitGround = false;
-        RaycastHit bestGroundHit = default;
-        float minDistance = float.MaxValue;
-
-        foreach (var hit in hits)
-        {
-            // Ignore the model currently being moved
-            if (hit.transform.IsChildOf(currentDraggedModel)) continue;
-
-            // Crucial: Ignore ANY other models so cursor ray passes through to the floor!
-            if (hit.transform.GetComponentInParent<DraggableModel>() != null) continue;
-            if (modelsContainer != null && hit.transform.IsChildOf(modelsContainer)) continue;
-
-            // If a specific ground layer mask is configured, check against it
-            if (groundLayer != ~0 && ((1 << hit.collider.gameObject.layer) & groundLayer.value) == 0)
-            {
-                continue;
-            }
-
-            if (hit.distance < minDistance)
-            {
-                minDistance = hit.distance;
-                bestGroundHit = hit;
-                hitGround = true;
-            }
-        }
-
         float lift = dragLiftHeight;
         if (currentDraggedModel.TryGetComponent<DraggableModel>(out var dm))
         {
@@ -394,10 +365,12 @@ public class ModelMovement : MonoBehaviour
 
         Vector3 rawGroundPos;
 
-        if (hitGround)
+        // Only the ground counts (models are ignored so the ray passes through them), and the height is the
+        // visible surface, not the top of the ground's collider
+        if (GroundSurface.Raycast(ray, 1000f, out Vector3 groundPoint))
         {
-            rawGroundPos = bestGroundHit.point + dragOffset;
-            baseGroundY = bestGroundHit.point.y;
+            rawGroundPos = groundPoint + dragOffset;
+            baseGroundY = groundPoint.y;
         }
         else
         {

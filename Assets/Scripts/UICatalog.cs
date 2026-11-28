@@ -56,6 +56,15 @@ public class UICatalog : MonoBehaviour
 
     [SerializeField] private float slideDuration = 0.2f;
 
+    [Tooltip("The top toolbar. Slides to the top center while the catalog is hidden, and back next to it when shown. " +
+             "If empty, the canvas child named \"Functions\" is used.")]
+    [SerializeField] private RectTransform toolbar;
+
+    [Tooltip("The toolbar's shadow, moved with it. If empty, the child named \"_Functions Shadow\" is used.")]
+    [SerializeField] private RectTransform toolbarShadow;
+
+    [SerializeField] private bool centerToolbarWhenHidden = true;
+
     [SerializeField] private string emptyText = "Chưa có mô hình nào trong mục này.";
     [SerializeField] private string countFormat = "{0} · {1} mô hình";
 
@@ -80,6 +89,9 @@ public class UICatalog : MonoBehaviour
     private CanvasGroup panelGroup;
     private float expandedX;
     private Coroutine slide;
+    private float toolbarExpandedX;
+    private float shadowOffsetX;
+    private float lastCanvasWidth;
 
     private void OnEnable()
     {
@@ -302,6 +314,65 @@ public class UICatalog : MonoBehaviour
             showButton.onClick.AddListener(Expand);
             showButton.gameObject.SetActive(false);
         }
+
+        if (transform.parent != null)
+        {
+            if (toolbar == null) toolbar = FindDeep(transform.parent, "Functions") as RectTransform;
+            if (toolbarShadow == null) toolbarShadow = FindDeep(transform.parent, "_Functions Shadow") as RectTransform;
+        }
+        if (toolbar != null)
+        {
+            toolbarExpandedX = toolbar.anchoredPosition.x;
+            if (toolbarShadow != null) shadowOffsetX = toolbarShadow.anchoredPosition.x - toolbarExpandedX;
+        }
+    }
+
+    // Keep the centered toolbar centered when the window is resized while the catalog is hidden
+    private void LateUpdate()
+    {
+        if (!IsCollapsed || slide != null || toolbar == null || !centerToolbarWhenHidden) return;
+        float width = CanvasWidth();
+        if (Mathf.Approximately(width, lastCanvasWidth)) return;
+        SetToolbarX(ToolbarTargetX(true));
+    }
+
+    private float CanvasWidth()
+    {
+        RectTransform parent = toolbar != null ? toolbar.parent as RectTransform : null;
+        return parent != null ? parent.rect.width : 0f;
+    }
+
+    /// <summary>
+    /// Where the toolbar goes: next to the catalog when it is shown, the top center when it is hidden
+    /// (moved right only as far as needed to clear the "Thư viện mô hình" button on narrow screens).
+    /// </summary>
+    private float ToolbarTargetX(bool collapsed)
+    {
+        if (!collapsed || !centerToolbarWhenHidden) return toolbarExpandedX;
+
+        float canvasWidth = CanvasWidth();
+        lastCanvasWidth = canvasWidth;
+        if (canvasWidth <= 0f) return 0f;
+
+        float clearLeft = 16f;
+        if (showButton != null)
+        {
+            RectTransform show = (RectTransform)showButton.transform;
+            clearLeft = show.anchoredPosition.x + show.rect.width * (1f - show.pivot.x);
+        }
+
+        // Toolbar is anchored to the top center: its left edge is at canvasWidth/2 + x - width*pivot
+        float minX = clearLeft + 12f + toolbar.rect.width * toolbar.pivot.x - canvasWidth * 0.5f;
+        return Mathf.Min(Mathf.Max(0f, minX), Mathf.Max(0f, toolbarExpandedX));
+    }
+
+    private void SetToolbarX(float x)
+    {
+        toolbar.anchoredPosition = new Vector2(x, toolbar.anchoredPosition.y);
+        if (toolbarShadow != null)
+        {
+            toolbarShadow.anchoredPosition = new Vector2(x + shadowOffsetX, toolbarShadow.anchoredPosition.y);
+        }
     }
 
     /// <summary>
@@ -332,12 +403,15 @@ public class UICatalog : MonoBehaviour
     private System.Collections.IEnumerator Slide(float targetX, bool collapsed)
     {
         float startX = panel.anchoredPosition.x;
+        float toolbarStartX = toolbar != null ? toolbar.anchoredPosition.x : 0f;
+        float toolbarTargetX = toolbar != null ? ToolbarTargetX(collapsed) : 0f;
         float t = 0f;
         while (t < 1f)
         {
             t = slideDuration > 0f ? Mathf.Min(1f, t + Time.unscaledDeltaTime / slideDuration) : 1f;
             float eased = 1f - (1f - t) * (1f - t);
             panel.anchoredPosition = new Vector2(Mathf.Lerp(startX, targetX, eased), panel.anchoredPosition.y);
+            if (toolbar != null) SetToolbarX(Mathf.Lerp(toolbarStartX, toolbarTargetX, eased));
             yield return null;
         }
         if (collapsed && showButton != null) showButton.gameObject.SetActive(true);

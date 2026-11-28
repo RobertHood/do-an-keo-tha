@@ -459,16 +459,7 @@ public class LandBoundary : MonoBehaviour
 
     private float FindGroundHeight(Vector3 at)
     {
-        RaycastHit[] hits = Physics.RaycastAll(new Vector3(at.x, 1000f, at.z), Vector3.down, 2000f);
-        float best = float.MinValue;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.collider.GetComponentInParent<DraggableModel>() != null) continue;
-            string n = hit.collider.gameObject.name.ToLowerInvariant();
-            if (!(n.Contains("plane") || n.Contains("ground") || n.Contains("field") || n.Contains("terrain"))) continue;
-            best = Mathf.Max(best, hit.point.y);
-        }
-        return best == float.MinValue ? 0f : best;
+        return GroundSurface.HeightAt(at, 0f);
     }
 
     // ------------------------------------------------------------------ visuals

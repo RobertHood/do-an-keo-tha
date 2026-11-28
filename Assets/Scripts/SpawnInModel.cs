@@ -267,8 +267,8 @@ public class SpawnInModel : MonoBehaviour
     }
 
     /// <summary>
-    /// Rebuilds a model from saved blueprint data. Skips placement search, scaling and ground alignment
-    /// so the model lands exactly where it was saved.
+    /// Rebuilds a model from saved blueprint data. Skips placement search and scaling so the model lands where
+    /// it was saved; only its height is corrected so it rests on the ground.
     /// </summary>
     public GameObject SpawnFromBlueprint(BlueprintModelData data)
     {
@@ -289,6 +289,9 @@ public class SpawnInModel : MonoBehaviour
         instance.transform.localPosition = data.position;
         instance.transform.localRotation = data.rotation;
         instance.transform.localScale = data.scale;
+
+        // Older blueprints may hold models saved floating above the ground
+        AlignToBoundsBottom(instance, GroundSurface.HeightAt(instance.transform.position, instance.transform.position.y));
 
         EnsureCollider(instance);
 
@@ -343,9 +346,9 @@ public class SpawnInModel : MonoBehaviour
         if (shouldUseCameraRay && cam != null)
         {
             Ray centerRay = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            if (Physics.Raycast(centerRay, out RaycastHit hit, 500f, groundLayer))
+            if (GroundSurface.Raycast(centerRay, 500f, out Vector3 groundPoint))
             {
-                candidatePos = hit.point;
+                candidatePos = groundPoint;
             }
             else
             {
@@ -398,11 +401,8 @@ public class SpawnInModel : MonoBehaviour
                 Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * currentRadius;
                 Vector3 testPos = center + offset;
 
-                // Snap test position to the actual ground height via raycast
-                if (Physics.Raycast(testPos + Vector3.up * 20f, Vector3.down, out RaycastHit hit, 50f, groundLayer))
-                {
-                    testPos = hit.point;
-                }
+                // Snap test position to the ground height there
+                testPos.y = GroundSurface.HeightAt(testPos, testPos.y);
 
                 if (IsOpenSpace(testPos))
                 {
