@@ -434,6 +434,9 @@ public static class NotificationTexts
     public const string ModelLoadFailed = "Không tải được mô hình \"{0}\". Vui lòng kiểm tra kết nối mạng và thử lại.";
     public const string ModelLibraryFailed = "Không tải được thư viện mô hình. Vui lòng tải lại trang.";
     public const string BlueprintStillLoading = "Bản thiết kế vẫn đang được tải, vui lòng đợi trong giây lát.";
+
+    public const string LinePrompt = "Nhấn và kéo trên mặt đất để xếp một hàng \"{0}\". Nhấn một lần để đặt 1 cái, giữ Shift để kéo theo góc bất kỳ, Esc để kết thúc.";
+    public const string LinePlaced = "Đã đặt {0} × \"{1}\".";
 }
 
 /// <summary>

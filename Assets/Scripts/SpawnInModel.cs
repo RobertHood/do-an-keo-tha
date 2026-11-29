@@ -99,6 +99,12 @@ public class SpawnInModel : MonoBehaviour
             gameObject.AddComponent<ModelResize>();
             Debug.Log("[SpawnInModel] Added ModelResize component to " + gameObject.name);
         }
+
+        // Fences and paths are placed as lines (see ModelLineBuilder)
+        if (FindAnyObjectByType<ModelLineBuilder>() == null)
+        {
+            gameObject.AddComponent<ModelLineBuilder>();
+        }
     }
 
     /// <summary>
@@ -208,13 +214,24 @@ public class SpawnInModel : MonoBehaviour
 
     /// <summary>
     /// Spawns a model from the model library by its ID (the catalog cards use this). A model that still has to be
-    /// downloaded shows a loading message and appears once it has loaded.
+    /// downloaded shows a loading message and appears once it has loaded. Fences, walls and paths start the line
+    /// tool instead (drag on the ground to place a row of them).
     /// </summary>
     public void SpawnById(string id)
     {
+        PriceCatalog catalog = ModelEstPrice.Instance != null ? ModelEstPrice.Instance.Catalog : null;
+        bool asLine = ModelLineBuilder.Instance != null && ModelLineBuilder.Supports(catalog != null ? catalog.FindEntry(id) : null);
+        if (!asLine && ModelLineBuilder.Instance != null) ModelLineBuilder.Instance.End();
+
         ModelLibrary library = ModelLibrary.Instance;
         if (library == null)
         {
+            if (asLine)
+            {
+                GameObject prefab = FindPrefab(id);
+                if (prefab != null) ModelLineBuilder.Instance.Begin(id, prefab);
+                return;
+            }
             SpawnByName(id);
             return;
         }
@@ -232,8 +249,42 @@ public class SpawnInModel : MonoBehaviour
                 UINotification.ShowError(string.Format(NotificationTexts.ModelLoadFailed, GetDisplayName(id)));
                 return;
             }
-            Spawn(prefab);
+            if (asLine && ModelLineBuilder.Instance != null) ModelLineBuilder.Instance.Begin(id, prefab);
+            else Spawn(prefab);
         });
+    }
+
+    /// <summary>
+    /// A copy of the model scaled like a normal spawn, but not part of the design yet: no DraggableModel, colliders
+    /// off, not in the models container (so it isn't priced, saved or clickable). Used for previews.
+    /// </summary>
+    public GameObject CreatePreview(GameObject prefab, Transform parent)
+    {
+        GameObject instance = Instantiate(prefab, parent);
+        instance.name = prefab.name;
+        instance.transform.localPosition = Vector3.zero;
+        instance.transform.localRotation = Quaternion.identity;
+        instance.SetActive(true);
+        ApplyScale(instance, prefab);
+        foreach (Collider col in instance.GetComponentsInChildren<Collider>(true)) col.enabled = false;
+        return instance;
+    }
+
+    /// <summary>
+    /// Makes a preview copy a real model of the design: moves it into the models container (keeping where it is),
+    /// turns its colliders on and makes it draggable, priced and saved.
+    /// </summary>
+    public void AddToDesign(GameObject instance, string prefabId)
+    {
+        instance.transform.SetParent(modelsContainer, true);
+        foreach (Collider col in instance.GetComponentsInChildren<Collider>(true)) col.enabled = true;
+        EnsureCollider(instance);
+
+        if (!instance.TryGetComponent(out DraggableModel draggable))
+        {
+            draggable = instance.AddComponent<DraggableModel>();
+        }
+        draggable.prefabId = prefabId;
     }
 
     private static string GetDisplayName(string id)

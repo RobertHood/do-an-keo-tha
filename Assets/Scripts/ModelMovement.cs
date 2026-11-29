@@ -188,6 +188,12 @@ public class ModelMovement : MonoBehaviour
                 return;
             }
 
+            // While placing a line of fences / paths, clicks start lines instead (see ModelLineBuilder)
+            if (ModelLineBuilder.Instance != null && ModelLineBuilder.Instance.IsActive)
+            {
+                return;
+            }
+
             // Do not pick up (or deselect) models if clicking on a resize handle or rotation ring.
             // Hover checks make this work regardless of which script's Update runs first.
             if (ModelResize.Instance != null &&

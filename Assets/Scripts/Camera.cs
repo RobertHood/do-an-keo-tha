@@ -9,7 +9,8 @@ using UnityEngine.InputSystem;
 /// Camera controller providing editor-like navigation in play mode:
 /// - Scroll wheel: Zoom in / zoom out
 /// - WASD or Arrow keys: Move left, right, forward, backward
-/// - Q / E or Space / C: Move down / up
+/// - Space / E / PageUp: Move up; Q / C / PageDown: Move down
+/// - On-screen buttons (UINavControls) call ZoomBy / MoveVertical for the same moves
 /// - Right-click + drag: Look around / rotate camera
 /// - Middle-click + drag: Pan camera
 /// - Left Shift: Fast movement (boost)
@@ -336,6 +337,23 @@ public class Camera : MonoBehaviour
             transform.position = targetPosition;
             transform.rotation = targetRotation;
         }
+    }
+
+    /// <summary>
+    /// Zooms like the scroll wheel: positive notches move forward along the view direction.
+    /// </summary>
+    public void ZoomBy(float notches)
+    {
+        targetPosition += transform.forward * (notches * zoomSpeed * 0.1f);
+    }
+
+    /// <summary>
+    /// Moves up (direction &gt; 0) or down (&lt; 0) at the normal movement speed for this frame.
+    /// Call every frame while an up / down button is held.
+    /// </summary>
+    public void MoveVertical(float direction)
+    {
+        targetPosition += Vector3.up * (Mathf.Clamp(direction, -1f, 1f) * moveSpeed * Time.deltaTime);
     }
 
     /// <summary>
