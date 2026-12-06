@@ -119,6 +119,13 @@ public class Camera : MonoBehaviour
             return;
         }
 
+        // While splitting a land edge, the right-click picks the split point instead (see LandBoundaryEditor)
+        if (LandBoundaryEditor.Instance != null && LandBoundaryEditor.Instance.IsWaitingForSplit)
+        {
+            if (isLooking) ReleaseCursor();
+            return;
+        }
+
 #if ENABLE_INPUT_SYSTEM
         Mouse mouse = Mouse.current;
         if (mouse == null) return;

@@ -42,6 +42,11 @@ public class UILandBoundary : MonoBehaviour
     [SerializeField] private TMP_InputField bearingInput;
     [SerializeField] private TextMeshProUGUI bearingName;
 
+    // "Thổ cư" toggle at the right of the shape row (added at runtime if the scene panel doesn't have it)
+    private Button residentialButton;
+    private TextMeshProUGUI residentialLabel;
+    private Image residentialSwatch;
+
     public bool IsOpen => panel != null && panel.gameObject.activeSelf;
 
     private bool IsBuilt => panel != null && summary != null && closeButton != null && shapeButtons.Count == ShapeNames.Length &&
@@ -102,6 +107,7 @@ public class UILandBoundary : MonoBehaviour
 
         if (!IsBuilt) Build(canvas);
         if (addToolbarButton && toolbarButton == null) toolbarButton = AddToolbarButton(canvas);
+        BuildResidentialButton();
 
         Wire();
         if (land != null) land.Changed += Refresh;
@@ -117,7 +123,11 @@ public class UILandBoundary : MonoBehaviour
 
     private void Update()
     {
-        if (IsOpen && GizmoUtility.WasCancelPressed() && !UIBuild.IsTyping() &&
+        // Esc while splitting an edge or dragging a corner belongs to the land editor
+        LandBoundaryEditor editor = LandBoundaryEditor.Instance;
+        bool editorBusy = editor != null && (editor.IsBusy || editor.UsedCancelThisFrame);
+
+        if (IsOpen && GizmoUtility.WasCancelPressed() && !UIBuild.IsTyping() && !editorBusy &&
             (ModelResize.Instance == null || !ModelResize.Instance.IsResizeModeActive) &&
             (ModelRotate.Instance == null || !ModelRotate.Instance.IsRotateModeActive) &&
             (ModelMeasureDistance.Instance == null || !ModelMeasureDistance.Instance.IsMeasureModeActive))
@@ -273,6 +283,30 @@ public class UILandBoundary : MonoBehaviour
         UIBuild.Place(bearingName.rectTransform, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(172f, 0f), new Vector2(-172f, 36f));
     }
 
+    /// <summary>
+    /// The "Thổ cư" on/off button at the right end of the shape row.
+    /// </summary>
+    private void BuildResidentialButton()
+    {
+        if (residentialButton != null || flipButton == null) return;
+        RectTransform row = flipButton.transform.parent as RectTransform;
+        if (row == null) return;
+
+        // Make room: the flip button ends where the new button starts
+        RectTransform flipRect = (RectTransform)flipButton.transform;
+        if (flipRect.sizeDelta.x > 150f) flipRect.sizeDelta = new Vector2(150f, flipRect.sizeDelta.y);
+
+        UIKit kit = UIKit.Get();
+        residentialButton = UIBuild.Button(row, "Residential", kit != null ? kit.pill : null, UIPalette.Neutral100, ToggleResidential);
+        UIBuild.Place((RectTransform)residentialButton.transform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
+                      Vector2.zero, new Vector2(132f, 28f));
+        residentialSwatch = UIBuild.Image(residentialButton.transform, "Swatch", kit != null ? kit.circle : null, UIPalette.Red600);
+        UIBuild.Place(residentialSwatch.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f),
+                      new Vector2(14f, 0f), new Vector2(10f, 10f));
+        residentialLabel = UIBuild.Text(residentialButton.transform, "Label", "Thổ cư", 13f, UIPalette.Neutral700, UIBuild.Weight.SemiBold, TextAlignmentOptions.Center);
+        UIBuild.Stretch(residentialLabel.rectTransform, 22f, 8f, 0f, 0f);
+    }
+
     private static Button StepButton(RectTransform parent, string name, string glyph, float x)
     {
         UIKit kit = UIKit.Get();
@@ -375,6 +409,8 @@ public class UILandBoundary : MonoBehaviour
     {
         switch (d.shape)
         {
+            case LandShape.Custom:
+                return new FieldSpec[0]; // Shaped by dragging its corners
             case LandShape.Trapezoid:
                 return new[] { new FieldSpec(Param.Width, "Rộng mặt tiền"), new FieldSpec(Param.BackWidth, "Rộng mặt hậu"), new FieldSpec(Param.Depth, "Chiều sâu") };
             case LandShape.LShape:
@@ -433,7 +469,17 @@ public class UILandBoundary : MonoBehaviour
         if (!IsBuilt || land == null) return;
         LandData d = land.Data;
 
-        summary.text = $"{ShapeNames[(int)d.shape]} · Diện tích {UIBuild.FormatThousands(land.Area)} m² · Chu vi {UIBuild.FormatNumber(land.Perimeter)} m";
+        string shapeName = d.shape == LandShape.Custom ? $"Tùy chỉnh ({land.Corners.Count} góc)" : ShapeNames[(int)d.shape];
+        summary.text = $"{shapeName} · Diện tích {UIBuild.FormatThousands(land.Area)} m² · Chu vi {UIBuild.FormatNumber(land.Perimeter)} m";
+        if (land.HasResidential) summary.text += $" · Thổ cư {UIBuild.FormatThousands(land.ResidentialArea)} m²";
+
+        if (residentialButton != null)
+        {
+            bool on = land.HasResidential;
+            residentialButton.targetGraphic.color = on ? UIPalette.Red600 : UIPalette.Neutral100;
+            residentialLabel.color = on ? UIPalette.White : UIPalette.Neutral700;
+            residentialSwatch.color = on ? UIPalette.White : UIPalette.Red600;
+        }
 
         for (int i = 0; i < shapeButtons.Count; i++)
         {
@@ -478,7 +524,25 @@ public class UILandBoundary : MonoBehaviour
         if (land == null) return;
         string adjusted = land.Apply(data);
         if (!string.IsNullOrEmpty(adjusted)) UINotification.ShowError(string.Format(NotificationTexts.LandAdjusted, adjusted));
+        else if (land.HasResidential && !land.ResidentialInsideLand) UINotification.ShowError(NotificationTexts.ResidentialNotInLand);
         Refresh();
+    }
+
+    /// <summary>
+    /// Turns the thổ cư on or off. Turned on for the first time (or after it ended up outside the plot), it starts as
+    /// a rectangle in the middle of the plot; otherwise it keeps the shape it had.
+    /// </summary>
+    private void ToggleResidential()
+    {
+        if (land == null) return;
+        LandData d = land.Data;
+        d.hasResidential = !d.hasResidential;
+        if (d.hasResidential && !LandBoundary.PolygonInside(d.residentialPoints, LandBoundary.BuildOutline(d)))
+        {
+            d.residentialPoints = LandBoundary.DefaultResidential(d);
+        }
+        Apply(d);
+        UINotification.ShowInfo(d.hasResidential ? NotificationTexts.ResidentialOn : NotificationTexts.ResidentialOff);
     }
 
     private void SetShape(LandShape shape)

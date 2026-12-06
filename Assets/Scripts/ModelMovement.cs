@@ -91,6 +91,11 @@ public class ModelMovement : MonoBehaviour
     private bool isDragging;
     private Renderer[] draggedRenderers;
 
+    private Vector3 dragStartPosition;
+    private Quaternion dragStartRotation;
+    private Vector3 dragStartScale;
+    private bool startedInResidential;
+
     public bool IsDragging => isDragging;
     public Transform CurrentDraggedModel => currentDraggedModel;
     public Transform SelectedModel => selectedModel != null ? selectedModel : currentDraggedModel;
@@ -190,6 +195,12 @@ public class ModelMovement : MonoBehaviour
 
             // While placing a line of fences / paths, clicks start lines instead (see ModelLineBuilder)
             if (ModelLineBuilder.Instance != null && ModelLineBuilder.Instance.IsActive)
+            {
+                return;
+            }
+
+            // Clicks on the plot's edges and corner handles belong to the land editor (see LandBoundaryEditor)
+            if (LandBoundaryEditor.Instance != null && LandBoundaryEditor.Instance.WantsPointer(pointerPosition))
             {
                 return;
             }
@@ -294,6 +305,13 @@ public class ModelMovement : MonoBehaviour
         currentDraggedModel = model;
         isDragging = true;
         draggedRenderers = model.GetComponentsInChildren<Renderer>();
+
+        // Where it was picked up: a house dropped outside the thổ cư goes back here (see DropModel)
+        dragStartPosition = model.position;
+        dragStartRotation = model.rotation;
+        dragStartScale = model.localScale;
+        LandBoundary land = LandBoundary.Instance;
+        startedInResidential = land != null && model.TryGetComponent(out DraggableModel picked) && land.IsPlacementAllowed(picked);
 
         // Ground height under the model (its bottom is put there while dragging, whatever height it had before)
         baseGroundY = GroundSurface.HeightAt(model.position, model.position.y - GetPivotHeightAboveBottom(model));
@@ -571,7 +589,20 @@ public class ModelMovement : MonoBehaviour
             finalPos.y -= lift;
             currentDraggedModel.position = finalPos;
 
-            Debug.Log($"[ModelMovement] Placed '{currentDraggedModel.name}' at: {finalPos}");
+            // Houses may only be built inside the thổ cư: one dropped outside goes back to where it was picked up
+            // (unless it was already outside, e.g. the thổ cư was drawn after the house was placed)
+            LandBoundary land = LandBoundary.Instance;
+            if (land != null && dm != null && startedInResidential && !land.IsPlacementAllowed(dm))
+            {
+                currentDraggedModel.SetPositionAndRotation(dragStartPosition, dragStartRotation);
+                currentDraggedModel.localScale = dragStartScale;
+                UINotification.ShowError(string.Format(NotificationTexts.ResidentialDropRefused, ModelEstPrice.GetDisplayName(dm, dm.CatalogEntry)));
+                Debug.Log($"[ModelMovement] '{currentDraggedModel.name}' is a house outside the residential area: moved back.");
+            }
+            else
+            {
+                Debug.Log($"[ModelMovement] Placed '{currentDraggedModel.name}' at: {finalPos}");
+            }
         }
 
         currentDraggedModel = null;

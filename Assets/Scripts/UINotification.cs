@@ -429,6 +429,23 @@ public static class NotificationTexts
     public const string LandAdjusted = "Một số kích thước đã được điều chỉnh: {0}.";
     public const string LandInvalidNumber = "Vui lòng nhập một số hợp lệ (ví dụ: 12 hoặc 12,5).";
     public const string CompassNorth = "Đã xoay camera về hướng Bắc.";
+    public const string LandSplitPrompt = "Đã chọn cạnh dài {0} m. Nhấp chuột phải vào điểm trên đường màu xanh để chia cạnh tại đó. Nhấp cạnh khác để đổi, Esc để hủy.";
+    public const string LandSplitWrong = "Bạn chưa nhấp đúng vào cạnh đã chọn. Hãy nhấp chuột phải trực tiếp lên đường màu xanh.";
+    public const string LandSplitTooClose = "Điểm chia quá gần góc. Hãy chọn vị trí cách hai đầu cạnh ít nhất {0} m.";
+    public const string LandSplitDone = "Đã chia cạnh. Kéo các điểm tròn để chỉnh hình dạng {0}.";
+    public const string LandSplitCancelled = "Đã hủy tùy chỉnh ranh giới.";
+    public const string LandShapeCrossing = "Không thể kéo điểm tới đây vì các cạnh của {0} sẽ cắt nhau.";
+    public const string PartLand = "thửa đất";
+    public const string PartResidential = "phần đất thổ cư";
+
+    public const string ResidentialOn = "Đã bật phần đất thổ cư (vùng màu đỏ). Nhà ở chỉ được xây bên trong vùng này. Kéo điểm tròn ở giữa để di chuyển, kéo các góc hoặc chia cạnh để chỉnh hình dạng.";
+    public const string ResidentialOff = "Đã tắt phần đất thổ cư. Nhà ở có thể đặt ở bất kỳ đâu trong thửa đất.";
+    public const string ResidentialOutside = "\"{0}\" là nhà ở nên phải nằm trong phần đất thổ cư (vùng màu đỏ). Hãy kéo nhà vào bên trong.";
+    public const string ResidentialOutsideMany = "Có {0} nhà ở đang nằm ngoài phần đất thổ cư (vùng màu đỏ). Hãy kéo chúng vào bên trong.";
+    public const string ResidentialDropRefused = "Nhà ở chỉ được đặt trong phần đất thổ cư (vùng màu đỏ). Đã đưa \"{0}\" về chỗ cũ.";
+    public const string ResidentialNotInLand = "Phần đất thổ cư đang nằm ngoài ranh giới thửa đất. Hãy kéo nó vào bên trong.";
+    public const string ResidentialMustStayInLand = "Phần đất thổ cư phải nằm bên trong thửa đất.";
+    public const string LandMustHoldResidential = "Không thể kéo góc tới đây vì phần đất thổ cư sẽ nằm ngoài thửa đất.";
 
     public const string ModelLoading = "Đang tải mô hình \"{0}\"...";
     public const string ModelLoadFailed = "Không tải được mô hình \"{0}\". Vui lòng kiểm tra kết nối mạng và thử lại.";
@@ -466,7 +483,7 @@ public static class NotificationTips
     public const string Import = "Chọn một tệp .blueprint đã xuất trước đó để mở lại bản thiết kế. Bản thiết kế hiện tại sẽ được thay thế.";
 
     public const string LandKey = "land";
-    public const string Land = "Chọn hình dạng thửa đất và nhập kích thước gần đúng (mét). Cạnh màu cam là mặt tiền (giáp đường): chọn hướng mặt tiền để kiểm tra phong thủy. Mô hình đặt ra ngoài ranh giới sẽ nhấp nháy đỏ.";
+    public const string Land = "Chọn hình dạng thửa đất và nhập kích thước gần đúng (mét). Cạnh màu cam là mặt tiền (giáp đường): chọn hướng mặt tiền để kiểm tra phong thủy. Đất không vuông vức: nhấp vào một cạnh rồi nhấp chuột phải lên cạnh đó để chia, sau đó kéo các điểm tròn. Bật \"Thổ cư\" để khoanh vùng đất ở (màu đỏ): nhà chỉ được xây trong vùng này. Mô hình đặt sai chỗ sẽ nhấp nháy đỏ.";
 
     public const string DirectionKey = "direction";
     public const string Direction = "Mũi tên trên mặt đất chỉ hướng mặt trước của mô hình (với nhà là hướng cửa chính). Dùng \"Đổi chiều\" để xoay mô hình; la bàn ở góc phải cho biết hướng Bắc.";

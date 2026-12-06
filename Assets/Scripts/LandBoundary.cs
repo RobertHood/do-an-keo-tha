@@ -12,6 +12,7 @@ public enum LandShape
     LShape = 2,     // Chữ L: a rectangle with one back corner cut away
     TShape = 3,     // Chữ T: a wide bar plus a narrower stem
     Triangle = 4,   // Tam giác
+    Custom = 5,     // Tùy chỉnh: corners placed by the user (LandData.points), made by splitting edges and dragging corners
 }
 
 /// <summary>
@@ -43,7 +44,24 @@ public class LandData
     public float centerX;
     public float centerZ;
 
-    public LandData Clone() => (LandData)MemberwiseClone();
+    [Tooltip("Custom shape: corners in plot space (x across, y = plot z), in order around the plot.")]
+    public List<Vector2> points = new List<Vector2>();
+    [Tooltip("Custom shape: indices of the front edges (edge i goes from point i to point i + 1).")]
+    public List<int> frontEdges = new List<int>();
+
+    [Tooltip("Thổ cư (đất ở): the part of the plot where houses may be built. While it is on, houses must stay inside it.")]
+    public bool hasResidential;
+    [Tooltip("Thổ cư corners in plot space (x across, y = plot z), in order. Kept while it is turned off.")]
+    public List<Vector2> residentialPoints = new List<Vector2>();
+
+    public LandData Clone()
+    {
+        LandData copy = (LandData)MemberwiseClone();
+        copy.points = points != null ? new List<Vector2>(points) : new List<Vector2>();
+        copy.frontEdges = frontEdges != null ? new List<int>(frontEdges) : new List<int>();
+        copy.residentialPoints = residentialPoints != null ? new List<Vector2>(residentialPoints) : new List<Vector2>();
+        return copy;
+    }
 }
 
 /// <summary>
@@ -51,7 +69,9 @@ public class LandData
 /// - draws its boundary (tinted ground, border line, corner posts, an arrow and a line on the front edge),
 /// - edge lengths and "Mặt tiền" labels while the land panel is open,
 /// - checks every placed model: one placed outside the plot flashes red, stays tinted, and the notification
-///   box tells the user they are building outside their land.
+///   box tells the user they are building outside their land,
+/// - the thổ cư (đất ở), when turned on in the land panel: a red area inside the plot. Houses ("Nhà ở") must stay
+///   inside it; one outside is tinted red like a model outside the plot (ModelMovement also refuses such drops).
 /// North is fixed to +Z; the user turns the plot (front bearing) instead of a compass.
 /// Created automatically if the scene doesn't have one.
 /// </summary>
@@ -79,6 +99,11 @@ public class LandBoundary : MonoBehaviour
     [SerializeField] private bool showCornerPosts = true;
     [SerializeField] private float postHeight = 0.9f;
     [SerializeField] private float postThickness = 0.18f;
+
+    [Header("Thổ cư")]
+    [SerializeField] private Color residentialFillColor = new Color(0.86f, 0.15f, 0.15f, 0.22f);
+    [SerializeField] private Color residentialBorderColor = new Color(0.86f, 0.15f, 0.15f, 1f);
+    [SerializeField] private float residentialBorderWidth = 0.18f;
 
     [Header("Models outside the plot")]
     [SerializeField] private Color outsideTint = new Color(1f, 0.12f, 0.12f, 1f);
@@ -108,10 +133,44 @@ public class LandBoundary : MonoBehaviour
     public IReadOnlyList<Vector3> Corners => corners;
 
     /// <summary>
+    /// Corners in plot space (x across, y = from the front to the back), same order as Corners.
+    /// </summary>
+    public IReadOnlyList<Vector2> Outline => outline;
+
+    /// <summary>
     /// How many placed models are (partly) outside the plot.
     /// </summary>
     public int OutsideCount { get; private set; }
 
+    /// <summary>
+    /// The thổ cư (đất ở) is on: houses must be built inside it.
+    /// </summary>
+    public bool HasResidential => land.hasResidential && residentialCorners.Count >= 3;
+
+    /// <summary>
+    /// Corners of the thổ cư in world space (on the ground), in order. Empty while it is off.
+    /// </summary>
+    public IReadOnlyList<Vector3> ResidentialCorners => residentialCorners;
+
+    /// <summary>
+    /// Corners of the thổ cư in plot space, same order as ResidentialCorners.
+    /// </summary>
+    public IReadOnlyList<Vector2> ResidentialOutline => residentialOutline;
+
+    public float ResidentialArea { get; private set; }
+
+    /// <summary>
+    /// Middle of the thổ cư in world space (on the ground).
+    /// </summary>
+    public Vector3 ResidentialCenter { get; private set; }
+
+    /// <summary>
+    /// False if part of the thổ cư lies outside the plot.
+    /// </summary>
+    public bool ResidentialInsideLand { get; private set; } = true;
+
+    private readonly List<Vector3> residentialCorners = new List<Vector3>();
+    private readonly List<Vector2> residentialOutline = new List<Vector2>();
     private readonly List<Vector3> corners = new List<Vector3>();
     private readonly List<Vector2> outline = new List<Vector2>(); // Plot space (x, z)
     private readonly List<int> frontEdges = new List<int>();      // Edge i goes from corner i to corner i + 1
@@ -125,14 +184,21 @@ public class LandBoundary : MonoBehaviour
     private Transform arrow;
     private readonly List<Transform> posts = new List<Transform>();
 
+    private Mesh residentialMesh;
+    private GameObject residentialFill;
+    private LineRenderer residentialBorder;
+
     private Canvas labelCanvas;
     private readonly List<WorldLabel> edgeLabels = new List<WorldLabel>();
+    private readonly List<WorldLabel> residentialEdgeLabels = new List<WorldLabel>();
     private WorldLabel frontLabel;
+    private WorldLabel residentialLabel;
     private bool labelsVisible;
 
     private SpawnInModel spawner;
     private readonly Dictionary<DraggableModel, ModelState> states = new Dictionary<DraggableModel, ModelState>();
     private readonly List<DraggableModel> newlyOutside = new List<DraggableModel>();
+    private readonly List<DraggableModel> newlyOutsideResidential = new List<DraggableModel>();
     private readonly List<DraggableModel> staleStates = new List<DraggableModel>();
     private readonly Vector3[] footprint = new Vector3[4];
     private bool landJustChanged;
@@ -174,6 +240,7 @@ public class LandBoundary : MonoBehaviour
         if (labelCanvas != null) Destroy(labelCanvas.gameObject);
         if (material != null) Destroy(material);
         if (fillMesh != null) Destroy(fillMesh);
+        if (residentialMesh != null) Destroy(residentialMesh);
         if (arrowMesh != null) Destroy(arrowMesh);
         if (postMesh != null) Destroy(postMesh);
     }
@@ -209,8 +276,40 @@ public class LandBoundary : MonoBehaviour
     public static string Validate(LandData d)
     {
         List<string> notes = new List<string>();
+        ValidateShape(d, notes);
+        ValidateResidential(d);
+        return notes.Count > 0 ? string.Join("; ", notes) : null;
+    }
 
+    private static void ValidateShape(LandData d, List<string> notes)
+    {
         if (!Enum.IsDefined(typeof(LandShape), d.shape)) d.shape = LandShape.Rectangle;
+        if (d.points == null) d.points = new List<Vector2>();
+        if (d.frontEdges == null) d.frontEdges = new List<int>();
+
+        if (d.shape == LandShape.Custom)
+        {
+            CleanCustomPoints(d);
+            if (d.points.Count < 3)
+            {
+                d.shape = LandShape.Rectangle;
+                notes.Add("ranh giới tùy chỉnh cần ít nhất 3 góc nên đã quay về hình chữ nhật");
+            }
+            else
+            {
+                // Width / depth follow the custom outline (used for sizes such as the front arrow)
+                Vector2 min = d.points[0], max = d.points[0];
+                foreach (Vector2 q in d.points)
+                {
+                    min = Vector2.Min(min, q);
+                    max = Vector2.Max(max, q);
+                }
+                d.width = Mathf.Max(MinSize, max.x - min.x);
+                d.depth = Mathf.Max(MinSize, max.y - min.y);
+                d.frontBearing = CompassDirections.Normalize(d.frontBearing);
+                return;
+            }
+        }
         if (ClampSize(ref d.width) | ClampSize(ref d.depth) |
             (d.shape == LandShape.Trapezoid && ClampSize(ref d.backWidth)))
         {
@@ -235,7 +334,198 @@ public class LandBoundary : MonoBehaviour
         }
 
         d.frontBearing = CompassDirections.Normalize(d.frontBearing);
-        return notes.Count > 0 ? string.Join("; ", notes) : null;
+    }
+
+    /// <summary>
+    /// Cleans the thổ cư corners; if it is on but has no usable outline, a default one is made inside the plot.
+    /// </summary>
+    private static void ValidateResidential(LandData d)
+    {
+        d.residentialPoints = CleanPoints(d.residentialPoints);
+        if (d.hasResidential && !IsSimplePolygon(d.residentialPoints)) d.residentialPoints = DefaultResidential(d);
+    }
+
+    /// <summary>
+    /// Drops invalid and repeated corners and front edges that no longer exist.
+    /// </summary>
+    private static void CleanCustomPoints(LandData d)
+    {
+        d.points = CleanPoints(d.points);
+        d.frontEdges.RemoveAll(i => i < 0 || i >= d.points.Count);
+    }
+
+    private static List<Vector2> CleanPoints(List<Vector2> points)
+    {
+        List<Vector2> cleaned = new List<Vector2>();
+        if (points == null) return cleaned;
+        foreach (Vector2 q in points)
+        {
+            if (float.IsNaN(q.x) || float.IsNaN(q.y) || float.IsInfinity(q.x) || float.IsInfinity(q.y)) continue;
+            Vector2 c = new Vector2(Mathf.Clamp(q.x, -MaxSize, MaxSize), Mathf.Clamp(q.y, -MaxSize, MaxSize));
+            if (cleaned.Count > 0 && Vector2.Distance(cleaned[cleaned.Count - 1], c) < 0.05f) continue;
+            cleaned.Add(c);
+        }
+        if (cleaned.Count > 1 && Vector2.Distance(cleaned[0], cleaned[cleaned.Count - 1]) < 0.05f) cleaned.RemoveAt(cleaned.Count - 1);
+        return cleaned;
+    }
+
+    /// <summary>
+    /// A rectangle for the thổ cư in the middle of the plot (up to 10 × 15 m), made smaller until it fits inside.
+    /// </summary>
+    public static List<Vector2> DefaultResidential(LandData d)
+    {
+        List<Vector2> outline = BuildOutline(d);
+        Vector2 center = Centroid(outline);
+        float w = Mathf.Min(10f, d.width * 0.5f) * 0.5f, h = Mathf.Min(15f, d.depth * 0.5f) * 0.5f;
+
+        List<Vector2> rect = null;
+        foreach (float scale in new[] { 1f, 0.7f, 0.5f, 0.35f, 0.25f })
+        {
+            float sw = w * scale, sh = h * scale;
+            rect = new List<Vector2>
+            {
+                center + new Vector2(-sw, -sh), center + new Vector2(sw, -sh),
+                center + new Vector2(sw, sh), center + new Vector2(-sw, sh),
+            };
+            if (PolygonInside(rect, outline)) break;
+        }
+        return rect;
+    }
+
+    /// <summary>
+    /// Area-weighted centre of a polygon (the average of its corners if it has no area).
+    /// </summary>
+    public static Vector2 Centroid(IReadOnlyList<Vector2> p)
+    {
+        float area = 0f;
+        Vector2 sum = Vector2.zero;
+        for (int i = 0; i < p.Count; i++)
+        {
+            Vector2 a = p[i], b = p[(i + 1) % p.Count];
+            float cross = a.x * b.y - b.x * a.y;
+            area += cross;
+            sum += (a + b) * cross;
+        }
+        if (Mathf.Abs(area) > 1e-4f) return sum / (3f * area);
+
+        Vector2 average = Vector2.zero;
+        foreach (Vector2 q in p) average += q;
+        return p.Count > 0 ? average / p.Count : Vector2.zero;
+    }
+
+    /// <summary>
+    /// True if the polygon inner lies inside outer (touching the boundary counts as inside).
+    /// </summary>
+    public static bool PolygonInside(IReadOnlyList<Vector2> inner, IReadOnlyList<Vector2> outer)
+    {
+        if (inner == null || outer == null || inner.Count < 3 || outer.Count < 3) return false;
+        const float margin = 0.05f;
+        foreach (Vector2 q in inner)
+        {
+            if (!PointInPolygon2D(outer, q) && DistanceToOutline(outer, q) > margin) return false;
+        }
+        foreach (Vector2 q in outer)
+        {
+            // A corner of a concave plot poking into the thổ cư
+            if (PointInPolygon2D(inner, q) && DistanceToOutline(inner, q) > margin) return false;
+        }
+        for (int i = 0; i < inner.Count; i++)
+        {
+            Vector2 a1 = inner[i], a2 = inner[(i + 1) % inner.Count];
+            for (int j = 0; j < outer.Count; j++)
+            {
+                if (SegmentsCross(a1, a2, outer[j], outer[(j + 1) % outer.Count])) return false;
+            }
+        }
+        return true;
+    }
+
+    public static bool PointInPolygon2D(IReadOnlyList<Vector2> poly, Vector2 p)
+    {
+        bool inside = false;
+        for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+        {
+            Vector2 a = poly[i], b = poly[j];
+            if ((a.y > p.y) != (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+        }
+        return inside;
+    }
+
+    private static float DistanceToOutline(IReadOnlyList<Vector2> poly, Vector2 p)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i < poly.Count; i++) best = Mathf.Min(best, GizmoUtility.DistanceToSegment(p, poly[i], poly[(i + 1) % poly.Count]));
+        return best;
+    }
+
+    /// <summary>
+    /// True if the two segments properly cross (touching at an end or overlapping on a line doesn't count).
+    /// </summary>
+    private static bool SegmentsCross(Vector2 p1, Vector2 p2, Vector2 q1, Vector2 q2)
+    {
+        const float eps = 1e-3f;
+        float d1 = Cross(q2 - q1, p1 - q1), d2 = Cross(q2 - q1, p2 - q1);
+        float d3 = Cross(p2 - p1, q1 - p1), d4 = Cross(p2 - p1, q2 - p1);
+        return ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) && ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps));
+    }
+
+    /// <summary>
+    /// The same plot as a custom shape: its corners become editable points, its front edges stay the front.
+    /// </summary>
+    public static LandData ToCustom(LandData d)
+    {
+        LandData c = d.Clone();
+        if (c.shape == LandShape.Custom && c.points.Count >= 3) return c;
+
+        List<Vector2> outline = BuildOutline(d);
+        c.shape = LandShape.Custom;
+        c.points = outline;
+        c.frontEdges = new List<int>();
+        float minZ = float.MaxValue;
+        foreach (Vector2 q in outline) minZ = Mathf.Min(minZ, q.y);
+        for (int i = 0; i < outline.Count; i++)
+        {
+            Vector2 a = outline[i], b = outline[(i + 1) % outline.Count];
+            if (Mathf.Abs(a.y - minZ) < 0.01f && Mathf.Abs(b.y - minZ) < 0.01f) c.frontEdges.Add(i);
+        }
+        return c;
+    }
+
+    /// <summary>
+    /// True if no two edges of the closed outline cross or touch (other than neighbours at their shared corner).
+    /// </summary>
+    public static bool IsSimplePolygon(IReadOnlyList<Vector2> p)
+    {
+        int n = p.Count;
+        if (n < 3) return false;
+        for (int i = 0; i < n; i++)
+        {
+            Vector2 a1 = p[i], a2 = p[(i + 1) % n];
+            for (int j = i + 1; j < n; j++)
+            {
+                if (j == i || (j + 1) % n == i || (i + 1) % n == j) continue; // Neighbouring edges
+                if (SegmentsIntersect(a1, a2, p[j], p[(j + 1) % n])) return false;
+            }
+        }
+        return Mathf.Abs(SignedArea(new List<Vector2>(p))) > 0.5f;
+    }
+
+    private static bool SegmentsIntersect(Vector2 p1, Vector2 p2, Vector2 q1, Vector2 q2)
+    {
+        float d1 = Cross(q2 - q1, p1 - q1), d2 = Cross(q2 - q1, p2 - q1);
+        float d3 = Cross(p2 - p1, q1 - p1), d4 = Cross(p2 - p1, q2 - p1);
+        if (((d1 > 0f && d2 < 0f) || (d1 < 0f && d2 > 0f)) && ((d3 > 0f && d4 < 0f) || (d3 < 0f && d4 > 0f))) return true;
+        const float eps = 1e-4f;
+        return (Mathf.Abs(d1) < eps && OnSegment(q1, q2, p1)) || (Mathf.Abs(d2) < eps && OnSegment(q1, q2, p2)) ||
+               (Mathf.Abs(d3) < eps && OnSegment(p1, p2, q1)) || (Mathf.Abs(d4) < eps && OnSegment(p1, p2, q2));
+    }
+
+    private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+    private static bool OnSegment(Vector2 a, Vector2 b, Vector2 p)
+    {
+        return p.x >= Mathf.Min(a.x, b.x) - 1e-4f && p.x <= Mathf.Max(a.x, b.x) + 1e-4f &&
+               p.y >= Mathf.Min(a.y, b.y) - 1e-4f && p.y <= Mathf.Max(a.y, b.y) + 1e-4f;
     }
 
     private static bool ClampSize(ref float value)
@@ -291,6 +581,9 @@ public class LandBoundary : MonoBehaviour
                 if (d.flip) Mirror(points, false, true);
                 break;
             }
+            case LandShape.Custom when d.points != null && d.points.Count >= 3:
+                points.AddRange(d.points);
+                break;
             case LandShape.Triangle:
                 points.Add(new Vector2(-w, -h));
                 points.Add(new Vector2(w, -h));
@@ -325,6 +618,18 @@ public class LandBoundary : MonoBehaviour
         return Center + turn * new Vector3(p.x, 0f, p.y);
     }
 
+    public Vector3 PlotToWorld(Vector2 p) => ToWorld(p);
+
+    /// <summary>
+    /// World ground point to plot space (inverse of PlotToWorld).
+    /// </summary>
+    public Vector2 WorldToPlot(Vector3 world)
+    {
+        Quaternion turn = Quaternion.Euler(0f, land.frontBearing - 180f, 0f);
+        Vector3 local = Quaternion.Inverse(turn) * (world - Center);
+        return new Vector2(local.x, local.z);
+    }
+
     private void Rebuild()
     {
         outline.Clear();
@@ -333,19 +638,38 @@ public class LandBoundary : MonoBehaviour
         corners.Clear();
         foreach (Vector2 p in outline) corners.Add(ToWorld(p));
 
-        // Front edges: the edges lying on the front line of the plot (lowest z in plot space)
+        // Front edges: chosen ones for a custom outline, else the edges lying on the front line (lowest z)
         frontEdges.Clear();
+        if (land.shape == LandShape.Custom && land.frontEdges.Count > 0)
+        {
+            foreach (int i in land.frontEdges) if (i >= 0 && i < outline.Count && !frontEdges.Contains(i)) frontEdges.Add(i);
+        }
         float minZ = float.MaxValue;
         foreach (Vector2 p in outline) minZ = Mathf.Min(minZ, p.y);
-        for (int i = 0; i < outline.Count; i++)
+        if (frontEdges.Count == 0)
         {
-            Vector2 a = outline[i], b = outline[(i + 1) % outline.Count];
-            if (Mathf.Abs(a.y - minZ) < 0.01f && Mathf.Abs(b.y - minZ) < 0.01f) frontEdges.Add(i);
+            for (int i = 0; i < outline.Count; i++)
+            {
+                Vector2 a = outline[i], b = outline[(i + 1) % outline.Count];
+                if (Mathf.Abs(a.y - minZ) < 0.01f && Mathf.Abs(b.y - minZ) < 0.01f) frontEdges.Add(i);
+            }
         }
 
         Area = Mathf.Abs(SignedArea(outline));
         Perimeter = 0f;
         for (int i = 0; i < outline.Count; i++) Perimeter += Vector2.Distance(outline[i], outline[(i + 1) % outline.Count]);
+
+        // Thổ cư
+        residentialOutline.Clear();
+        residentialCorners.Clear();
+        if (land.hasResidential && land.residentialPoints.Count >= 3)
+        {
+            residentialOutline.AddRange(land.residentialPoints);
+            foreach (Vector2 p in residentialOutline) residentialCorners.Add(ToWorld(p));
+        }
+        ResidentialArea = residentialOutline.Count >= 3 ? Mathf.Abs(SignedArea(residentialOutline)) : 0f;
+        ResidentialCenter = residentialOutline.Count >= 3 ? ToWorld(Centroid(residentialOutline)) : Center;
+        ResidentialInsideLand = residentialOutline.Count < 3 || PolygonInside(residentialOutline, outline);
 
         UpdateVisuals();
     }
@@ -357,34 +681,62 @@ public class LandBoundary : MonoBehaviour
     /// </summary>
     public bool ContainsPoint(Vector3 point) => ContainsPoint(point, tolerance);
 
-    private bool ContainsPoint(Vector3 point, float margin)
+    private bool ContainsPoint(Vector3 point, float margin) => ContainsPoint(corners, point, margin);
+
+    private static bool ContainsPoint(List<Vector3> poly, Vector3 point, float margin)
     {
-        if (PointInPolygon(point)) return true;
-        return margin > 0f && DistanceToBoundary(point) <= margin;
+        if (PointInPolygon(poly, point)) return true;
+        return margin > 0f && DistanceToBoundary(poly, point) <= margin;
     }
 
     /// <summary>
     /// True if the model's whole footprint is inside the plot.
     /// </summary>
-    public bool Contains(DraggableModel model)
+    public bool Contains(DraggableModel model) => FootprintInside(corners, model);
+
+    /// <summary>
+    /// True if the model's whole footprint is inside the thổ cư (always true while the thổ cư is off).
+    /// </summary>
+    public bool InResidential(DraggableModel model) => !HasResidential || FootprintInside(residentialCorners, model);
+
+    /// <summary>
+    /// True for models that may only be built inside the thổ cư: houses ("Nhà ở"), while the thổ cư is on.
+    /// </summary>
+    public bool MustStayInResidential(DraggableModel model) => HasResidential && IsHouse(model);
+
+    /// <summary>
+    /// False for a house standing (partly) outside the thổ cư.
+    /// </summary>
+    public bool IsPlacementAllowed(DraggableModel model) => !MustStayInResidential(model) || InResidential(model);
+
+    public static bool IsHouse(DraggableModel model) => model != null && IsHouse(model.CatalogEntry);
+
+    public static bool IsHouse(PriceCatalogEntry entry) => entry != null && entry.category == ModelCategory.House;
+
+    private bool FootprintInside(List<Vector3> poly, DraggableModel model)
     {
-        if (model == null || corners.Count < 3) return true;
+        if (model == null || poly.Count < 3) return true;
         model.GetFootprint(footprint);
 
         for (int i = 0; i < 4; i++)
         {
-            if (!ContainsPoint(footprint[i], tolerance)) return false;
-            if (!ContainsPoint((footprint[i] + footprint[(i + 1) % 4]) * 0.5f, tolerance)) return false;
+            if (!ContainsPoint(poly, footprint[i], tolerance)) return false;
+            if (!ContainsPoint(poly, (footprint[i] + footprint[(i + 1) % 4]) * 0.5f, tolerance)) return false;
         }
 
         // A footprint spanning the cut-out of an L or T shape has all its corners inside but a plot corner
         // poking into it
-        foreach (Vector3 corner in corners)
+        foreach (Vector3 corner in poly)
         {
             if (PointInQuad(corner, footprint) && DistanceToQuad(corner, footprint) > tolerance) return false;
         }
         return true;
     }
+
+    /// <summary>
+    /// True if a ground point is inside the thổ cư.
+    /// </summary>
+    public bool ResidentialContainsPoint(Vector3 point) => HasResidential && ContainsPoint(residentialCorners, point, 0f);
 
     /// <summary>
     /// True if the model was found outside the plot in the last check.
@@ -394,12 +746,12 @@ public class LandBoundary : MonoBehaviour
         return model != null && states.TryGetValue(model, out ModelState state) && state.outside;
     }
 
-    private bool PointInPolygon(Vector3 p)
+    private static bool PointInPolygon(List<Vector3> poly, Vector3 p)
     {
         bool inside = false;
-        for (int i = 0, j = corners.Count - 1; i < corners.Count; j = i++)
+        for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
         {
-            Vector3 a = corners[i], b = corners[j];
+            Vector3 a = poly[i], b = poly[j];
             if ((a.z > p.z) != (b.z > p.z) && p.x < (b.x - a.x) * (p.z - a.z) / (b.z - a.z) + a.x)
             {
                 inside = !inside;
@@ -408,13 +760,13 @@ public class LandBoundary : MonoBehaviour
         return inside;
     }
 
-    private float DistanceToBoundary(Vector3 p)
+    private static float DistanceToBoundary(List<Vector3> poly, Vector3 p)
     {
         float best = float.MaxValue;
         Vector2 point = new Vector2(p.x, p.z);
-        for (int i = 0; i < corners.Count; i++)
+        for (int i = 0; i < poly.Count; i++)
         {
-            Vector3 a = corners[i], b = corners[(i + 1) % corners.Count];
+            Vector3 a = poly[i], b = poly[(i + 1) % poly.Count];
             best = Mathf.Min(best, GizmoUtility.DistanceToSegment(point, new Vector2(a.x, a.z), new Vector2(b.x, b.z)));
         }
         return best;
@@ -482,8 +834,16 @@ public class LandBoundary : MonoBehaviour
         SetupRenderer(arrowObject.GetComponent<MeshRenderer>());
         arrow = arrowObject.transform;
 
+        residentialMesh = new Mesh { name = "ResidentialFill" };
+        residentialFill = new GameObject("_ResidentialFill", typeof(MeshFilter), typeof(MeshRenderer));
+        residentialFill.transform.SetParent(transform, false);
+        residentialFill.GetComponent<MeshFilter>().sharedMesh = residentialMesh;
+        SetupRenderer(residentialFill.GetComponent<MeshRenderer>());
+        residentialBorder = CreateLine("_ResidentialBorder", residentialBorderColor, residentialBorderWidth, true);
+
         labelCanvas = UIBuild.OverlayCanvas("_LandLabels", -10);
         frontLabel = new WorldLabel(labelCanvas, "_FrontLabel", UIPalette.Amber700, UIPalette.White, 13f);
+        residentialLabel = new WorldLabel(labelCanvas, "_ResidentialLabel", UIPalette.Red600, UIPalette.White, 13f);
     }
 
     private void SetupRenderer(Renderer r)
@@ -597,6 +957,54 @@ public class LandBoundary : MonoBehaviour
             edgeLabels[i].SetText(UIBuild.FormatNumber(length) + " m");
         }
         frontLabel.SetText("Mặt tiền · " + CompassDirections.Name(land.frontBearing));
+
+        UpdateResidentialVisuals(fillY + 0.01f, lineY + 0.02f);
+    }
+
+    private void UpdateResidentialVisuals(float fillY, float lineY)
+    {
+        bool show = HasResidential;
+        residentialFill.SetActive(show);
+        residentialBorder.gameObject.SetActive(show);
+        if (!show)
+        {
+            residentialLabel.Hide();
+            foreach (WorldLabel label in residentialEdgeLabels) label.Hide();
+            return;
+        }
+
+        int n = residentialCorners.Count;
+        Vector3[] vertices = new Vector3[n];
+        Color[] colors = new Color[n];
+        for (int i = 0; i < n; i++)
+        {
+            vertices[i] = new Vector3(residentialCorners[i].x, fillY, residentialCorners[i].z);
+            colors[i] = residentialFillColor;
+        }
+        residentialMesh.Clear();
+        residentialMesh.vertices = vertices;
+        residentialMesh.colors = colors;
+        residentialMesh.triangles = Triangulate(residentialOutline);
+        residentialMesh.RecalculateBounds();
+
+        residentialBorder.positionCount = n;
+        for (int i = 0; i < n; i++) residentialBorder.SetPosition(i, new Vector3(residentialCorners[i].x, lineY, residentialCorners[i].z));
+
+        residentialLabel.SetText($"Thổ cư · {UIBuild.FormatThousands(ResidentialArea)} m²");
+        while (residentialEdgeLabels.Count < n)
+        {
+            residentialEdgeLabels.Add(new WorldLabel(labelCanvas, "_ResidentialEdgeLabel", UIPalette.WithAlpha(UIPalette.Red600, 0.85f), UIPalette.White, 12f));
+        }
+        for (int i = 0; i < residentialEdgeLabels.Count; i++)
+        {
+            if (i >= n)
+            {
+                residentialEdgeLabels[i].Hide();
+                continue;
+            }
+            float length = Vector3.Distance(residentialCorners[i], residentialCorners[(i + 1) % n]);
+            residentialEdgeLabels[i].SetText(UIBuild.FormatNumber(length) + " m");
+        }
     }
 
     private Vector3 frontLabelAnchor;
@@ -703,19 +1111,31 @@ public class LandBoundary : MonoBehaviour
         if (!visible)
         {
             foreach (WorldLabel label in edgeLabels) label.Hide();
+            foreach (WorldLabel label in residentialEdgeLabels) label.Hide();
             frontLabel.Hide();
         }
     }
 
     private void UpdateLabels()
     {
-        if (!labelsVisible) return;
         UnityEngine.Camera cam = UnityEngine.Camera.main;
+
+        // The thổ cư name and area show whenever it is on (above its middle, clear of the editor's move handle)
+        if (HasResidential) residentialLabel.Show(cam, ResidentialCenter, new Vector2(0f, 34f));
+        else residentialLabel.Hide();
+
+        if (!labelsVisible) return;
         for (int i = 0; i < corners.Count && i < edgeLabels.Count; i++)
         {
             edgeLabels[i].Show(cam, (corners[i] + corners[(i + 1) % corners.Count]) * 0.5f);
         }
         frontLabel.Show(cam, frontLabelAnchor);
+
+        int n = residentialCorners.Count;
+        for (int i = 0; i < n && i < residentialEdgeLabels.Count; i++)
+        {
+            residentialEdgeLabels[i].Show(cam, (residentialCorners[i] + residentialCorners[(i + 1) % n]) * 0.5f);
+        }
     }
 
     // ------------------------------------------------------------------ models outside the plot
@@ -744,6 +1164,7 @@ public class LandBoundary : MonoBehaviour
         Transform busy = GetModelBeingEdited();
         float now = Time.unscaledTime;
         newlyOutside.Clear();
+        newlyOutsideResidential.Clear();
         int outsideCount = 0;
 
         foreach (Transform child in container)
@@ -756,7 +1177,9 @@ public class LandBoundary : MonoBehaviour
                 states.Add(model, state);
             }
 
-            bool outside = !Contains(model);
+            bool outsidePlot = !Contains(model);
+            bool outsideResidential = !outsidePlot && !IsPlacementAllowed(model); // A house outside the thổ cư
+            bool outside = outsidePlot || outsideResidential;
             state.outside = outside;
             if (outside) outsideCount++;
 
@@ -781,7 +1204,7 @@ public class LandBoundary : MonoBehaviour
             if (changed && outside)
             {
                 state.flashStart = now;
-                newlyOutside.Add(model);
+                (outsideResidential ? newlyOutsideResidential : newlyOutside).Add(model);
             }
             state.settledOutside = outside;
 
@@ -811,7 +1234,15 @@ public class LandBoundary : MonoBehaviour
         OutsideCount = outsideCount;
         bool quiet = landJustChanged && !notifyLandChange; // Loading a blueprint: the models still flash, no message
         if (newlyOutside.Count > 0 && !quiet) Notify(newlyOutside, landJustChanged);
+        else if (newlyOutsideResidential.Count > 0 && !quiet) NotifyResidential(newlyOutsideResidential);
         landJustChanged = false;
+    }
+
+    private static void NotifyResidential(List<DraggableModel> houses)
+    {
+        UINotification.ShowError(houses.Count == 1
+            ? string.Format(NotificationTexts.ResidentialOutside, ModelEstPrice.GetDisplayName(houses[0], houses[0].CatalogEntry))
+            : string.Format(NotificationTexts.ResidentialOutsideMany, houses.Count));
     }
 
     private void Notify(List<DraggableModel> models, bool becauseLandChanged)

@@ -126,7 +126,9 @@ public class SpawnInModel : MonoBehaviour
             return null;
         }
 
-        Vector3 spawnPosition = CalculateSpawnPosition();
+        PriceCatalog catalog = ModelEstPrice.Instance != null ? ModelEstPrice.Instance.Catalog : null;
+        bool house = LandBoundary.IsHouse(catalog != null ? catalog.FindEntry(prefab.name) : null);
+        Vector3 spawnPosition = CalculateSpawnPosition(house);
         GameObject instance = Instantiate(prefab, spawnPosition, Quaternion.identity, modelsContainer);
         instance.name = prefab.name;
 
@@ -146,7 +148,6 @@ public class SpawnInModel : MonoBehaviour
         }
         draggable.prefabId = prefab.name;
 
-        PriceCatalog catalog = ModelEstPrice.Instance != null ? ModelEstPrice.Instance.Catalog : null;
         if ((catalog == null || catalog.FindEntry(prefab.name) == null) && FindPrefab(prefab.name) == null)
         {
             Debug.LogWarning($"[SpawnInModel] '{prefab.name}' is not in the Model Prefabs list or the price catalog, so it can't be rebuilt when loading a blueprint. Add it to the catalog.");
@@ -363,7 +364,7 @@ public class SpawnInModel : MonoBehaviour
     /// <summary>
     /// Calculates the ideal open spawn position considering the camera and existing objects.
     /// </summary>
-    private Vector3 CalculateSpawnPosition()
+    private Vector3 CalculateSpawnPosition(bool house = false)
     {
         Vector3 candidatePos = defaultOrigin;
         UnityEngine.Camera cam = targetCamera != null ? targetCamera : UnityEngine.Camera.main;
@@ -422,6 +423,13 @@ public class SpawnInModel : MonoBehaviour
         {
             Vector3 center = land.Center;
             candidatePos = new Vector3(center.x, candidatePos.y, center.z);
+        }
+
+        // Houses go in the thổ cư (the only part of the plot where they may be built)
+        if (house && land != null && land.HasResidential && !land.ResidentialContainsPoint(candidatePos))
+        {
+            Vector3 center = land.ResidentialCenter;
+            candidatePos = new Vector3(center.x, GroundSurface.HeightAt(center, candidatePos.y), center.z);
         }
 
         // Find nearest open space around candidatePos to avoid overlapping existing models
