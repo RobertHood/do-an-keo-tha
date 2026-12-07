@@ -303,6 +303,7 @@ public class PlanView : MonoBehaviour
             case ModelCategory.Lighting: return UIPalette.Hex("#ca8a04");
             case ModelCategory.FenceGate: return UIPalette.Hex("#78350f");
             case ModelCategory.PathWater: return UIPalette.BrandBlue;
+            case ModelCategory.Pond: return UIPalette.Hex("#0891b2");
             default: return UIPalette.Neutral600;
         }
     }

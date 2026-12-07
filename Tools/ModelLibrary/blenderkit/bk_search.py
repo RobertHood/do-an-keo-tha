@@ -30,6 +30,10 @@ QUERIES = {
     "FenceGate": (8, ["|fence", "gate|fence", "wooden|fence", "metal|fence", "brick|fence", "garden gate", "arbor"]),
     "PathWater": (6, ["|fountain", "|swimming-pool", "pond", "koi pond", "stepping stones", "paving|cityspace",
                       "garden path"]),
+    "Pond": (60, ["pond", "garden pond", "koi pond", "fish pond", "lily pond", "pond|nature-outdoor",
+                  "pond|landscape", "pond|exterior", "japanese pond", "small lake", "lake|landscape", "water lily",
+                  "pond rocks", "pond waterfall", "garden waterfall", "stream|landscape", "water feature",
+                  "duck pond", "pond stones", "natural pool", "lotus pond", "garden water"]),
 }
 
 # Category -> (max faces, (min, max) largest side in m, (min, max) height in m)
@@ -41,6 +45,7 @@ LIMITS = {
     "Lighting": (60000, (0.1, 3), (0.3, 8)),
     "FenceGate": (60000, (0.8, 12), (0.4, 4)),
     "PathWater": (120000, (0.8, 20), (0.0, 5)),
+    "Pond": (200000, (0.8, 30), (0.0, 6)),
 }
 
 LICENSES = ("royalty_free", "cc_zero")
@@ -101,20 +106,25 @@ def acceptable(r, category):
 
 
 def main():
-    """bk_search.py <out dir> [--exclude ids.json ...] [--want Category=N ...]"""
+    """bk_search.py <out dir> [--exclude ids.json ...] [--want Category=N ...] [--only Category ...]"""
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     skip = existing_ids()
     args = sys.argv[2:]
+    only = set()
     for i, a in enumerate(args):
         if a == "--exclude":
             skip.update(json.load(open(args[i + 1], encoding="utf-8")))
         if a == "--want":
             category, n = args[i + 1].split("=")
             QUERIES[category] = (int(n), QUERIES[category][1])
+        if a == "--only":
+            only.add(args[i + 1])
     chosen, seen = [], set(skip)
 
     for category, (want, terms) in QUERIES.items():
+        if only and category not in only:
+            continue
         picked = []
         # Round-robin over the terms so one search term doesn't fill the whole category
         pools = []

@@ -37,6 +37,7 @@ public enum ModelCategory
     Lighting = 5,
     FenceGate = 6,
     PathWater = 7,
+    Pond = 8,
 }
 
 public static class ModelCategories
@@ -47,7 +48,7 @@ public static class ModelCategories
     public static readonly ModelCategory[] Ordered =
     {
         ModelCategory.House, ModelCategory.Plants, ModelCategory.GardenFurniture, ModelCategory.Decor,
-        ModelCategory.Lighting, ModelCategory.FenceGate, ModelCategory.PathWater,
+        ModelCategory.Lighting, ModelCategory.FenceGate, ModelCategory.PathWater, ModelCategory.Pond,
     };
 
     /// <summary>
@@ -64,6 +65,7 @@ public static class ModelCategories
             case ModelCategory.Lighting: return "Chiếu sáng";
             case ModelCategory.FenceGate: return "Hàng rào";
             case ModelCategory.PathWater: return "Lối đi";
+            case ModelCategory.Pond: return "Ao";
             default: return "Khác";
         }
     }
@@ -78,6 +80,7 @@ public static class ModelCategories
             case ModelCategory.GardenFurniture: return "Bàn ghế sân vườn";
             case ModelCategory.FenceGate: return "Hàng rào & cổng";
             case ModelCategory.PathWater: return "Lối đi & mặt nước";
+            case ModelCategory.Pond: return "Ao & hồ cảnh";
             default: return ShortName(category);
         }
     }
@@ -110,6 +113,11 @@ public class PriceCatalogEntry
     [Tooltip("Market prices from different stores. Shown cheapest first; the cheapest is used by default.")]
     public List<PriceOffer> offers = new List<PriceOffer>();
 
+    [Tooltip("How the listed price / store prices grow when the placed model is made bigger (they are the prices " +
+             "at scale 1). Auto = by catalog tab: fences and lights by length, everything else by floor area. " +
+             "Houses priced by building materials always scale each material by its own unit.")]
+    public PriceScaling priceScaling = PriceScaling.Auto;
+
     [Tooltip("Houses: the building materials the house is made of (glass, floor tiles, roof...). If any are set, " +
              "the price is the sum of their costs instead of the listed price / store offers.")]
     public List<BuildingMaterial> materials = new List<BuildingMaterial>();
@@ -136,6 +144,37 @@ public class PriceCatalogEntry
     public bool HasMaterials => materials != null && materials.Count > 0;
 
     public FengShuiType ResolvedType => FengShuiTypes.Resolve(loai, category, Id);
+
+    /// <summary>
+    /// Power of the model's scale the price grows with: 0 fixed, 1 length, 2 area, 3 volume.
+    /// </summary>
+    public int PriceScaleDimension
+    {
+        get
+        {
+            switch (priceScaling)
+            {
+                case PriceScaling.Fixed: return 0;
+                case PriceScaling.Length: return 1;
+                case PriceScaling.Area: return 2;
+                case PriceScaling.Volume: return 3;
+                default:
+                    return category == ModelCategory.FenceGate || category == ModelCategory.Lighting ? 1 : 2;
+            }
+        }
+    }
+}
+
+/// <summary>
+/// How a model's price grows with its size. Values are saved in the PriceCatalog asset, so don't renumber them.
+/// </summary>
+public enum PriceScaling
+{
+    Auto = 0,
+    Fixed = 1,   // Same price at any size
+    Length = 2,  // x scale (fences, light poles)
+    Area = 3,    // x scale² (houses by floor area, paving, furniture)
+    Volume = 4,  // x scale³
 }
 
 [Serializable]

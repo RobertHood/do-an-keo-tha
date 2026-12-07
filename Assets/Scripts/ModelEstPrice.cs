@@ -8,6 +8,7 @@ using UnityEngine;
 /// by the web page (WebBridge sends it the item list and forwards its store / custom price choices here).
 /// Features:
 /// - Items default to their cheapest store offer (or the catalog's listed price if there are no offers).
+/// - Catalog prices are for scale 1; a bigger or smaller placed model costs more or less (see PriceScaling).
 /// - Houses with building materials in the catalog are priced as the sum of their materials: quantity (scaled with
 ///   the model) times unit price, each material with its own store / custom unit price choice.
 /// - A store can be chosen per item, or a custom price typed in, which overrides market prices.
@@ -27,6 +28,7 @@ public class ModelEstPrice : MonoBehaviour
     [SerializeField] private SpawnInModel spawner;
 
     private readonly List<DraggableModel> items = new List<DraggableModel>();
+    private readonly List<Vector3> pricedScales = new List<Vector3>(); // Scale of each item at the last refresh
     private bool isDirty = true;
 
     /// <summary>
@@ -84,7 +86,7 @@ public class ModelEstPrice : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (isDirty)
+        if (isDirty || AnyScaleChanged())
         {
             isDirty = false;
             Refresh();
@@ -169,8 +171,18 @@ public class ModelEstPrice : MonoBehaviour
         }
 
         PriceOffer chosen = GetChosenOffer(model, entry);
-        price = chosen != null ? chosen.price : entry.listedPrice;
+        price = (chosen != null ? chosen.price : entry.listedPrice) * GetSizeFactor(model, entry);
         return true;
+    }
+
+    /// <summary>
+    /// How many times the catalog price (at scale 1) the placed model costs because of its size.
+    /// 1 for houses priced by building materials (each material scales by its own unit instead).
+    /// </summary>
+    public static double GetSizeFactor(DraggableModel model, PriceCatalogEntry entry)
+    {
+        if (model == null || entry == null || entry.HasMaterials) return 1;
+        return ScaleFactor(model.transform.localScale, entry.PriceScaleDimension);
     }
 
     // ------------------------------------------------------------------ building materials
@@ -274,14 +286,16 @@ public class ModelEstPrice : MonoBehaviour
     /// </summary>
     public static double QuantityScale(Vector3 scale, string unit)
     {
+        return ScaleFactor(scale, UnitDimension(unit));
+    }
+
+    /// <summary>
+    /// The average scale raised to the dimension (0 = 1, 1 = length, 2 = area, 3 = volume).
+    /// </summary>
+    public static double ScaleFactor(Vector3 scale, int dimension)
+    {
         double s = Math.Pow(Math.Abs((double)scale.x * scale.y * scale.z), 1.0 / 3.0);
-        switch (UnitDimension(unit))
-        {
-            case 1: return s;
-            case 2: return s * s;
-            case 3: return s * s * s;
-            default: return 1;
-        }
+        return dimension > 0 ? Math.Pow(s, dimension) : 1;
     }
 
     /// <summary>
@@ -373,6 +387,7 @@ public class ModelEstPrice : MonoBehaviour
     private void CollectItems()
     {
         items.Clear();
+        pricedScales.Clear();
         if (spawner == null || spawner.ModelsContainer == null) return;
 
         foreach (Transform child in spawner.ModelsContainer)
@@ -380,7 +395,20 @@ public class ModelEstPrice : MonoBehaviour
             if (child.TryGetComponent(out DraggableModel model))
             {
                 items.Add(model);
+                pricedScales.Add(child.localScale);
             }
         }
+    }
+
+    /// <summary>
+    /// True if a placed model was resized since the last refresh (resizing raises no event).
+    /// </summary>
+    private bool AnyScaleChanged()
+    {
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i] != null && items[i].transform.localScale != pricedScales[i]) return true;
+        }
+        return false;
     }
 }

@@ -5,7 +5,7 @@ import io, json, os, re, sys
 project, out_dir, work = sys.argv[1], sys.argv[2], sys.argv[3]
 assets = os.path.join(project, "Assets")
 CATEGORIES = {0: "Uncategorized", 1: "House", 2: "Plants", 3: "GardenFurniture", 4: "Decor",
-              5: "Lighting", 6: "FenceGate", 7: "PathWater"}
+              5: "Lighting", 6: "FenceGate", 7: "PathWater", 8: "Pond"}
 LOAI = ["", "nha", "cong", "hang_rao", "cay", "chau_cay", "ho_nuoc", "dai_phun_nuoc", "be_boi",
         "loi_di", "den", "tuong", "ghe_ban", "khac"]
 

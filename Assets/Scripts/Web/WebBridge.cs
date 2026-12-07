@@ -71,6 +71,7 @@ public class WebBridge : MonoBehaviour
         public string priceSource;
         public string store;
         public double listedPrice;
+        public double sizeFactor; // Listed / store prices are at scale 1; the item costs them x sizeFactor
         public PriceOffer[] offers;
         public bool useCustomPrice;
         public double customPrice;
@@ -407,6 +408,7 @@ public class WebBridge : MonoBehaviour
                 priceSource = source,
                 store = chosen != null && !model.useCustomPrice ? chosen.storeName : "",
                 listedPrice = entry != null ? entry.listedPrice : 0,
+                sizeFactor = ModelEstPrice.GetSizeFactor(model, entry),
                 offers = byMaterials ? Array.Empty<PriceOffer>() : ModelEstPrice.GetSortedOffers(entry).ToArray(),
                 useCustomPrice = model.useCustomPrice,
                 customPrice = model.customPrice,

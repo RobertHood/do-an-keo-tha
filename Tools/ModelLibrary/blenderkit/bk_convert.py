@@ -19,8 +19,8 @@ ONLY = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None 
 
 # Triangle budget per category (keeps downloads small for the web)
 MAX_TRIS = {"House": 120000, "Plants": 80000, "GardenFurniture": 50000, "Decor": 40000,
-            "Lighting": 40000, "FenceGate": 40000, "PathWater": 60000}
-MAX_TEX = {"House": 1024, "PathWater": 1024}  # Others: 512 px
+            "Lighting": 40000, "FenceGate": 40000, "PathWater": 60000, "Pond": 80000}
+MAX_TEX = {"House": 1024, "PathWater": 1024, "Pond": 1024}  # Others: 512 px
 LICENSES = {"royalty_free": "Royalty-Free", "cc_zero": "CC0"}
 
 def card_thumbnail(path):
@@ -36,6 +36,10 @@ def card_thumbnail(path):
 
 
 names = json.load(io.open(os.path.join(HERE, "names_vi.json"), encoding="utf-8"))
+# Per-model fixes (key = first 8 characters of the asset id): "drop" object name patterns (regex), "no_particles"
+# (skip particle scatter such as 15000 grass clumps), "max_tris" (own triangle budget)
+fixups_path = os.path.join(HERE, "fixups.json")
+fixups = json.load(io.open(fixups_path, encoding="utf-8")) if os.path.exists(fixups_path) else {}
 entries_path = os.path.join(HERE, "catalog_blenderkit.json")
 entries = {e["id"]: e for e in (json.load(io.open(entries_path, encoding="utf-8")) if os.path.exists(entries_path) else [])}
 os.makedirs(work, exist_ok=True)
@@ -64,6 +68,7 @@ for category in sorted(os.listdir(sources)):
                    "max_tris": MAX_TRIS.get(category, 50000), "max_tex": MAX_TEX.get(category, 512),
                    "tmp_dir": os.path.join(work, "tmp", model_id),
                    "house": category == "House"}
+            job.update(fixups.get(info["id"][:8], {}))
             job_path = os.path.join(work, model_id + ".job.json")
             json.dump(job, io.open(job_path, "w", encoding="utf-8"), indent=1)
             try:

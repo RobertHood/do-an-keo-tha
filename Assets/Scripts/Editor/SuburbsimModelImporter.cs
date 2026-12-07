@@ -95,7 +95,8 @@ public static class SuburbsimModelImporter
             }
 
             if (!Enum.TryParse(info.category, out ModelCategory category)) category = ModelCategory.Uncategorized;
-            int maxTexture = category == ModelCategory.House || category == ModelCategory.PathWater ? 1024 : 512;
+            int maxTexture = category == ModelCategory.House || category == ModelCategory.PathWater ||
+                             category == ModelCategory.Pond ? 1024 : 512;
 
             ConfigureTextures($"{folder}/Textures", maxTexture);
             ConfigureModel(fbxPath);

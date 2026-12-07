@@ -16,6 +16,8 @@ from mathutils import Vector
 job = json.load(open(sys.argv[sys.argv.index("--") + 1:][0], encoding="utf-8"))
 MAX_TEX = 1024
 GLASS_WORDS = ("glass", "sklo", "window", "water", "voda", "glas", "vidrio", "verre")
+WATER_WORDS = ("water", "voda", "agua")  # Not "pond" / "lake": pond borders and rocks are named like that too
+WATER_COLOUR = (0.035, 0.11, 0.10, 1.0)  # Linear; a green-teal garden pond
 DOOR_WORDS = ("door", "dvere", "dveře", "tur", "tür", "porte", "puerta", "entrance", "vchod")
 result = {"ok": False}
 
@@ -52,6 +54,15 @@ def flatten_scene():
     if bpy.context.object and bpy.context.object.mode != "OBJECT":
         bpy.ops.object.mode_set(mode="OBJECT")
     view = bpy.context.view_layer
+    import re
+    drop = [re.compile(p) for p in job.get("drop", [])]  # Per-model fixups (bk_convert.py, fixups.json)
+    for o in list(bpy.context.scene.objects):
+        if any(p.search(o.name) for p in drop):
+            bpy.data.objects.remove(o, do_unlink=True)
+    if job.get("no_particles"):
+        for o in bpy.context.scene.objects:
+            for m in [m for m in o.modifiers if m.type == "PARTICLE_SYSTEM"]:
+                o.modifiers.remove(m)
     for o in list(bpy.context.scene.objects):
         o.hide_viewport = False
         o.hide_select = False
@@ -82,9 +93,9 @@ def flatten_scene():
             if o.instance_type in ("VERTS", "FACES"):
                 o.instance_type = "NONE"
                 o.hide_render = o.hide_render or not o.show_instancer_for_render
-            for p in getattr(o, "particle_systems", []):
-                if not p.settings.use_render_emitter:
-                    o.hide_render = True
+            # Blender 2.8+ keeps "render the emitter" on the object (show_instancer_for_render)
+            if len(getattr(o, "particle_systems", [])) and not o.show_instancer_for_render:
+                o.hide_render = True
             for m in [m for m in o.modifiers if m.type == "PARTICLE_SYSTEM"]:
                 o.modifiers.remove(m)
 
@@ -109,8 +120,9 @@ def flatten_scene():
         select_only(shapes)
         bpy.ops.object.convert(target="MESH")
 
-    # Keep world positions, then drop every non-mesh and every object that isn't rendered
-    keep = [o for o in meshes() if not o.hide_render and o.name in view.objects]
+    # Keep world positions, then drop every non-mesh and every object that isn't rendered (or that the camera
+    # can't see: boolean cutters and other helpers are often only switched off for camera rays)
+    keep = [o for o in meshes() if not o.hide_render and o.visible_camera and o.name in view.objects]
     select_only(keep)
     bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
     for o in list(bpy.context.scene.objects):
@@ -119,6 +131,59 @@ def flatten_scene():
     for o in meshes():
         if len(o.data.polygons) == 0:
             bpy.data.objects.remove(o, do_unlink=True)
+
+
+def enabled_input(node, name):
+    return next(s for s in node.inputs if s.name == name and s.enabled)
+
+
+def thin_foliage(spec):
+    """Very dense trees / shrubs: collapse-decimating them shrinks every leaf card to nothing (bare trees). Instead
+    keep a random share of the small loose parts (leaves) and scale each kept one up so the crown stays full; big
+    parts (trunk, branches: at least min_island_faces faces) are kept as they are."""
+    import re
+    pattern = re.compile(spec["pattern"])
+    objs = [o for o in meshes() if pattern.search(o.name)]
+    if not objs:
+        return
+    tree = bpy.data.node_groups.new("ThinFoliage", "GeometryNodeTree")
+    tree.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    tree.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N = tree.nodes.new
+    gi, go = N("NodeGroupInput"), N("NodeGroupOutput")
+    island = N("GeometryNodeInputMeshIsland")
+    count = N("GeometryNodeAccumulateField"); count.data_type = "INT"; count.domain = "FACE"
+    enabled_input(count, "Value").default_value = 1
+    tree.links.new(island.outputs["Island Index"], count.inputs[1])  # Group ID / Group Index
+    big = N("FunctionNodeCompare"); big.data_type = "INT"; big.operation = "GREATER_EQUAL"
+    tree.links.new(count.outputs["Total"], enabled_input(big, "A"))
+    enabled_input(big, "B").default_value = int(spec.get("min_island_faces", 300))
+    rnd = N("FunctionNodeRandomValue"); rnd.data_type = "BOOLEAN"
+    enabled_input(rnd, "Probability").default_value = float(spec["keep"])
+    tree.links.new(island.outputs["Island Index"], enabled_input(rnd, "ID"))
+    keep = N("FunctionNodeBooleanMath"); keep.operation = "OR"
+    tree.links.new(big.outputs["Result"], keep.inputs[0])
+    tree.links.new(next(s for s in rnd.outputs if s.enabled), keep.inputs[1])
+    drop = N("FunctionNodeBooleanMath"); drop.operation = "NOT"
+    tree.links.new(keep.outputs[0], drop.inputs[0])
+    delete = N("GeometryNodeDeleteGeometry"); delete.domain = "FACE"
+    tree.links.new(gi.outputs[0], delete.inputs["Geometry"])
+    tree.links.new(drop.outputs[0], delete.inputs["Selection"])
+    small = N("FunctionNodeBooleanMath"); small.operation = "NOT"
+    tree.links.new(big.outputs["Result"], small.inputs[0])
+    scale = N("GeometryNodeScaleElements"); scale.domain = "FACE"
+    tree.links.new(delete.outputs["Geometry"], scale.inputs["Geometry"])
+    tree.links.new(small.outputs[0], scale.inputs["Selection"])
+    scale.inputs["Scale"].default_value = float(spec.get("scale", 1.0))
+    tree.links.new(scale.outputs["Geometry"], go.inputs[0])
+    for o in objs:
+        if o.data.users > 1:
+            o.data = o.data.copy()  # Copies of one shrub share their mesh
+        select_only([o])
+        mod = o.modifiers.new("Thin", "NODES")
+        mod.node_group = tree
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    result["thinned"] = sorted(set(result.get("thinned", [])) | {o.name for o in objs})
 
 
 def triangles(o):
@@ -136,11 +201,13 @@ def reduce_triangles(max_tris):
     if total <= max_tris:
         result["tris"] = total
         return
-    small = sum(c for c in counts.values() if c < 300)
+    thinned = set(result.get("thinned", []))  # Already reduced leaf by leaf: decimating them again kills the leaves
+    fixed = lambda name: counts[name] < 300 or name in thinned
+    small = sum(c for n, c in counts.items() if fixed(n))
     large = total - small
     ratio = max(0.05, min(1.0, (max_tris - small) / max(1, large)))
     for o in meshes():
-        if counts[o.name] < 300:
+        if fixed(o.name):
             continue
         select_only([o])
         mod = o.modifiers.new("Reduce", "DECIMATE")
@@ -179,8 +246,13 @@ NORMAL_INPUTS = ("normal",)
 NORMAL_NAMES = ("normal", "nrm", "_nm", "nor_gl", "_nor", "_n.")
 
 
+DATA_NAMES = ("mask", "rough", "metal")  # Images left in sRGB but holding data (e.g. RGB channel masks)
+
+
 def is_data_image(img):
     cs = img.colorspace_settings.name.lower()
+    if any(k in img.name.lower() for k in DATA_NAMES):
+        return True
     return "non-color" in cs or cs in ("raw", "generic data") or cs.startswith("linear")
 
 
@@ -224,6 +296,65 @@ def active_output(tree):
     return (active or outs or [None])[0]
 
 
+def procedural_colour(sock):
+    """A flat colour standing in for a procedural one (glTF has no ramps or noise): the average colour of the most
+    saturated Colour Ramp / RGB node feeding the socket. None if there is none."""
+    candidates, seen, stack = [], set(), [sock]
+    while stack:
+        s = stack.pop()
+        for link in s.links:
+            node = link.from_node
+            if node in seen:
+                continue
+            seen.add(node)
+            if node.type == "VALTORGB":
+                els = node.color_ramp.elements
+                candidates.append(tuple(sum(e.color[c] for e in els) / len(els) for c in range(3)))
+            elif node.type == "RGB":
+                candidates.append(tuple(node.outputs[0].default_value[:3]))
+            elif node.type == "GROUP" and node.node_tree:
+                inner = next((n for n in node.node_tree.nodes if n.type == "GROUP_OUTPUT"), None)
+                if inner is not None:
+                    stack += [i for i in inner.inputs if i.is_linked]
+                for i in node.inputs:  # Colours set on the group itself
+                    if i.type == "RGBA" and not i.is_linked and any(w in i.name.lower() for w in COLOR_INPUTS):
+                        candidates.append(tuple(i.default_value[:3]))
+            stack += [i for i in node.inputs if i.type != "VECTOR" and i.is_linked]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda c: max(c) - min(c)) + (1.0,)
+
+
+def is_water(mat):
+    name = mat.name.lower()
+    if any(w in name for w in WATER_WORDS):
+        return True
+    trees, seen = [mat.node_tree], set()
+    while trees:
+        t = trees.pop()
+        if t in seen:
+            continue
+        seen.add(t)
+        for n in t.nodes:
+            if n.type in ("VOLUME_ABSORPTION", "VOLUME_SCATTER"):
+                return True
+            if n.type == "GROUP" and n.node_tree:
+                if "water" in n.node_tree.name.lower():
+                    return True
+                trees.append(n.node_tree)
+    return False
+
+
+def flat_material(tree, out, colour, roughness, metallic=0.0):
+    for link in list(out.inputs["Surface"].links) + list(out.inputs["Volume"].links) + list(out.inputs["Displacement"].links):
+        tree.links.remove(link)
+    p = tree.nodes.new("ShaderNodeBsdfPrincipled")
+    tree.links.new(p.outputs["BSDF"], out.inputs["Surface"])
+    p.inputs["Base Color"].default_value = colour
+    p.inputs["Roughness"].default_value = roughness
+    p.inputs["Metallic"].default_value = metallic
+
+
 def combine_alpha(base, alpha, from_alpha_channel, invert, tmp_dir):
     """New RGBA image: colour of base, alpha from another image (glTF only reads alpha from the colour texture)."""
     import numpy as np
@@ -247,6 +378,73 @@ def combine_alpha(base, alpha, from_alpha_channel, invert, tmp_dir):
     img = bpy.data.images.load(path)
     img.colorspace_settings.name = base.colorspace_settings.name
     return img
+
+
+TINT_BLENDS = ("MULTIPLY", "DARKEN", "LIGHTEN", "MIX")
+
+
+def tint_ops(sock, target, seen=None):
+    """Colour Mix nodes with a fixed colour between the image node target and the socket (e.g. grey painted wood
+    darkened to red), innermost first, as (blend, colour, factor, image_is_a). None if target doesn't feed sock."""
+    seen = set() if seen is None else seen
+    for link in sock.links:
+        node = link.from_node
+        if node == target:
+            return []
+        if node in seen:
+            continue
+        seen.add(node)
+        if node.type == "MIX" and node.data_type == "RGBA":
+            a, b, fac = enabled_input(node, "A"), enabled_input(node, "B"), enabled_input(node, "Factor")
+            for inp, other, image_is_a in ((a, b, True), (b, a, False)):
+                sub = tint_ops(inp, target, seen)
+                if sub is None:
+                    continue
+                if not other.is_linked and not fac.is_linked and node.blend_type in TINT_BLENDS:
+                    sub.append((node.blend_type, tuple(other.default_value[:3]), fac.default_value, image_is_a))
+                return sub
+        else:
+            for inp in node.inputs:
+                if inp.type != "VECTOR":
+                    sub = tint_ops(inp, target, seen)
+                    if sub is not None:
+                        return sub
+    return None
+
+
+def bake_tint(ops, image, tag, tmp_dir):
+    """The image with the fixed-colour Mix nodes applied (glTF only has one colour factor, multiplied)."""
+    import numpy as np
+    w, h = image.size
+    px = np.empty(w * h * 4, np.float32); image.pixels.foreach_get(px)
+    rgb = [px[c::4].copy() for c in range(3)]
+    if not is_data_image(image):
+        rgb = [np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4) for v in rgb]
+    for blend, colour, fac, image_is_a in ops:  # Blender: result = lerp(A, blend(A, B), factor)
+        for c in range(3):
+            k = np.full_like(rgb[c], colour[c])
+            a, b = (rgb[c], k) if image_is_a else (k, rgb[c])
+            if blend == "MULTIPLY":
+                res = a * b
+            elif blend == "DARKEN":
+                res = np.minimum(a, b)
+            elif blend == "LIGHTEN":
+                res = np.maximum(a, b)
+            else:
+                res = b
+            rgb[c] = a + (res - a) * fac
+    for c in range(3):
+        lin = np.clip(rgb[c], 0.0, 1.0)
+        px[c::4] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+    os.makedirs(tmp_dir, exist_ok=True)
+    path = os.path.join(tmp_dir, "tint_%s.png" % bpy.path.clean_name(tag))
+    new = bpy.data.images.new("tint_" + tag, w, h, alpha=True)
+    new.pixels.foreach_set(px)
+    new.filepath_raw = path
+    new.file_format = "PNG"
+    new.save()
+    bpy.data.images.remove(new)
+    return bpy.data.images.load(path)
 
 
 def bake_ramp(ramp_node, image, tmp_dir):
@@ -282,7 +480,7 @@ def normalize_materials(tmp_dir):
     colour image, the cut-out (moved into the colour image's alpha when it is a separate map) and the normal map."""
     tmp_dir = os.path.abspath(tmp_dir)
     used = {s.material for o in meshes() for s in o.material_slots if s.material}
-    rebuilt = []
+    rebuilt, water = [], []
     for mat in used:
         if not mat.use_nodes or not mat.node_tree:
             continue
@@ -296,6 +494,16 @@ def normalize_materials(tmp_dir):
         group = next((n for n in nodes if n.type == "GROUP" and n.node_tree), None)
         images = [n for n in tree.nodes if n.type == "TEX_IMAGE" and n.image]
 
+        colour_sock = principled.inputs["Base Color"] if principled is not None else next(
+            (n.inputs["Color"] for n in nodes if n.type in ("BSDF_DIFFUSE", "BSDF_GLOSSY", "BSDF_TOON", "BSDF_GLASS")),
+            None)
+        if not images and is_water(mat):  # Volume / wave-texture water: a flat, mostly opaque pond colour
+            colour = procedural_colour(colour_sock) if colour_sock is not None else None  # Glass / tint defaults
+            flat_material(tree, out, colour or WATER_COLOUR, 0.05)
+            water.append(mat.name)
+            rebuilt.append(mat.name)
+            continue
+
         if top.type == "BSDF_PRINCIPLED":
             base_links = top.inputs["Base Color"].links
             alpha_links = top.inputs["Alpha"].links
@@ -305,9 +513,26 @@ def normalize_materials(tmp_dir):
                 continue  # Already what the exporter understands
         if top.type in ("EMISSION", "BSDF_GLASS", "BSDF_TRANSPARENT"):
             continue  # Lamps, glass, water: the exporter / fix_alpha handle these
-        if not images and principled is None and group is None:
-            continue
         if not images and any(w in mat.name.lower() for w in GLASS_WORDS):
+            continue
+        if not images and colour_sock is not None and colour_sock.is_linked:  # Ramps / noise colours
+            colour = procedural_colour(colour_sock)
+            if colour is not None:
+                rough, metal = 0.7, 0.0
+                if principled is not None:
+                    if not principled.inputs["Roughness"].is_linked:
+                        rough = principled.inputs["Roughness"].default_value
+                    if not principled.inputs["Metallic"].is_linked:
+                        metal = principled.inputs["Metallic"].default_value
+                flat_material(tree, out, colour, rough, metal)
+                rebuilt.append(mat.name)
+                continue
+        if not images and principled is None and group is None:
+            if colour_sock is not None:  # Diffuse / Glossy with a set colour (the exporter only reads Principled)
+                flat_material(tree, out, tuple(colour_sock.default_value), 0.7)
+                rebuilt.append(mat.name)
+            continue
+        if not images and principled is None and group is None:
             continue
 
         # Colour, cut-out and normal sockets to follow
@@ -349,6 +574,14 @@ def normalize_materials(tmp_dir):
             base.image = bake_ramp(ramp, src.image, tmp_dir)
             if src.inputs["Vector"].is_linked:
                 tree.links.new(src.inputs["Vector"].links[0].from_socket, base.inputs["Vector"])
+        if base is not None:  # Fixed-colour tints between the image and the shader (painted wood -> red)
+            ops = next((o for o in (tint_ops(s, base) for s in color_socks) if o), None)
+            if ops:
+                tinted = tree.nodes.new("ShaderNodeTexImage")
+                tinted.image = bake_tint(ops, base.image, mat.name, tmp_dir)
+                if base.inputs["Vector"].is_linked:
+                    tree.links.new(base.inputs["Vector"].links[0].from_socket, tinted.inputs["Vector"])
+                base = tinted
         const = (0.6, 0.6, 0.6, 1.0)
         if principled is not None and not principled.inputs["Base Color"].is_linked:
             const = tuple(principled.inputs["Base Color"].default_value)
@@ -402,6 +635,7 @@ def normalize_materials(tmp_dir):
         p.inputs["Roughness"].default_value = roughness
         rebuilt.append(mat.name)
     result["rebuiltMaterials"] = sorted(rebuilt)
+    result["waterMaterials"] = sorted(water)
 
 
 def shrink_textures(tmp_dir, max_tex):
@@ -495,13 +729,17 @@ def fix_alpha(path):
     gltf = json.loads(data[20:20 + jlen].decode("utf-8"))
     rest = data[20 + jlen:]
     changed = []
+    water_names = set(result.get("waterMaterials", []))
     for m in gltf.get("materials", []):
         name = (m.get("name") or "").lower()
-        glass = any(w in name for w in GLASS_WORDS)
+        water = m.get("name") in water_names
+        glass = water or any(w in name for w in GLASS_WORDS)
         pbr = m.setdefault("pbrMetallicRoughness", {})
         if glass and "baseColorTexture" not in pbr:
             color = pbr.get("baseColorFactor", [0.8, 0.8, 0.8, 1.0])
-            if color[3] > 0.6:
+            if water:
+                pbr["baseColorFactor"] = color[:3] + [0.85]  # Mostly opaque: ponds have no modelled bottom detail
+            elif color[3] > 0.6:
                 pbr["baseColorFactor"] = color[:3] + [0.35]
             m["alphaMode"] = "BLEND"
             m.pop("alphaCutoff", None)
@@ -557,6 +795,8 @@ try:
     flatten_scene()
     if not meshes():
         raise RuntimeError("no meshes in the file")
+    for spec in job.get("thin", []):
+        thin_foliage(spec)
     reduce_triangles(job["max_tris"])
     recentre()
     if job.get("house"):

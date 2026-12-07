@@ -1,0 +1,5 @@
+{
+ "ad4a316d": {"drop": ["^Koi_\\d+$"], "no_particles": true, "max_tris": 160000, "max_tex": 512,
+              "thin": [{"pattern": "maple", "keep": 0.06, "scale": 1.8, "min_island_faces": 300},
+                       {"pattern": "^Shrub", "keep": 0.03, "scale": 2.2, "min_island_faces": 300}]}
+}

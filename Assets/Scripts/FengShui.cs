@@ -114,6 +114,7 @@ public static class FengShuiTypes
                      : name.Contains("fountain") ? FengShuiType.DaiPhunNuoc
                      : name.Contains("pond") ? FengShuiType.HoNuoc
                      : FengShuiType.LoiDi;
+            case ModelCategory.Pond: return FengShuiType.HoNuoc;
             default:
                 return name.Contains("tree") ? FengShuiType.Cay : FengShuiType.Khac;
         }

@@ -10,6 +10,9 @@ Output (`ModelLibrary/` at the project root, upload its contents to the bucket r
 - `thumbnails/<id>.png`: catalog card pictures
 - `catalog.json`: every model's data (name, price, phong thủy type, front direction, door, size, file URLs,
   license). The website sends it to Unity; the same fields are what a model database table should hold.
+  Prices are for the model at scale 1. A placed model that is made bigger or smaller costs the price times its
+  scale (`priceScaling`: `Length`), scale² (`Area`), scale³ (`Volume`) or the same (`Fixed`). Leave it out for
+  the default: fences and lights by length, everything else by floor area.
 
 ## Run
 
@@ -72,8 +75,14 @@ python blenderkit/bk_convert.py "E:/Blender/blender.exe" "E:/unity project/My pr
   can't read (node groups, Mix/Add shaders, colour tweaks between image and shader) are rebuilt as one Principled
   BSDF with the colour image, the cut-out and the normal map; a separate opacity map is moved into the colour
   image's alpha. Without this they export plain white.
+- Materials with no images (colour ramps, noise) get a flat colour taken from their ramps; water (volume / glass
+  water, named like water) becomes a mostly opaque pond colour. Objects the camera can't see (boolean cutters) are
+  dropped.
+- `blenderkit/fixups.json` holds per-model fixes (key = first 8 characters of the asset id): `drop` (object name
+  patterns to leave out, e.g. animated fish), `no_particles` (skip particle scatter such as thousands of grass
+  clumps) and `max_tris` (own triangle budget).
 - Add `--redo` to `bk_convert.py` to convert every model again, or `--only <model id>` for one (otherwise
-  finished ones are skipped).
+  finished ones are skipped). `bk_search.py --only Pond` searches one category.
 - Results go into `blenderkit/catalog_blenderkit.json` and `ModelLibrary/catalog.json`. `write_catalog.py` also
   merges `catalog_blenderkit.json`, so re-running the Unity route keeps these models.
 

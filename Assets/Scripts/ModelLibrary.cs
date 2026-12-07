@@ -50,6 +50,7 @@ public class ModelLibrary : MonoBehaviour
         public double listedPrice;
         public PriceOffer[] offers;
         public BuildingMaterial[] materials;
+        public string priceScaling;
         public string loai;
         public float frontYawOffset;
         public bool hasDoor;
@@ -233,6 +234,7 @@ public class ModelLibrary : MonoBehaviour
                 listedPrice = m.listedPrice,
                 offers = m.offers != null ? new List<PriceOffer>(m.offers) : new List<PriceOffer>(),
                 materials = m.materials != null ? new List<BuildingMaterial>(m.materials) : new List<BuildingMaterial>(),
+                priceScaling = Enum.TryParse(m.priceScaling, true, out PriceScaling scaling) ? scaling : PriceScaling.Auto,
                 loai = FengShuiTypes.FromId(m.loai),
                 frontYawOffset = m.frontYawOffset,
                 hasDoor = m.hasDoor,

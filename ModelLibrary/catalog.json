@@ -1682,7 +1682,7 @@
     },
     {
       "id": "fish_pond_e1ac8d65",
-      "category": "PathWater",
+      "category": "Pond",
       "displayName": "Hồ cá",
       "description": "Fish pond · BlenderKit, Royalty-Free, tác giả M X",
       "listedPrice": 0.0,
@@ -1700,7 +1700,7 @@
         "y": 6.126,
         "z": 9.332
       },
-      "modelUrl": "models/PathWater/fish_pond_e1ac8d65.glb",
+      "modelUrl": "models/Pond/fish_pond_e1ac8d65.glb",
       "thumbnailUrl": "thumbnails/fish_pond_e1ac8d65.png",
       "author": "M X",
       "license": "royalty_free",
@@ -4028,6 +4028,168 @@
       "license": "Royalty-Free",
       "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ac430a90-25de-4dc7-9897-c6c24aadfad4/",
       "fileSize": 478884
+    },
+    {
+      "id": "animated_japanese_koi_pond_garden_ad4a316d",
+      "category": "Pond",
+      "displayName": "Hồ cá Koi kiểu Nhật",
+      "description": "Hồ cá Koi kiểu Nhật có cầu gỗ đỏ, cây phong và viền đá, khoảng 19 x 15 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 18.642,
+        "y": 7.344,
+        "z": 14.682
+      },
+      "modelUrl": "models/Pond/animated_japanese_koi_pond_garden_ad4a316d.glb",
+      "thumbnailUrl": "thumbnails/animated_japanese_koi_pond_garden_ad4a316d.png",
+      "author": "Joyble",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ad4a316d-24ca-4be3-80ea-a5dfed7a44af/",
+      "fileSize": 5056808
+    },
+    {
+      "id": "lotus_7be07a4a",
+      "category": "Pond",
+      "displayName": "Chậu sen",
+      "description": "Sen hồng trồng trong chậu sứ trắng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.121,
+        "y": 1.239,
+        "z": 1.085
+      },
+      "modelUrl": "models/Pond/lotus_7be07a4a.glb",
+      "thumbnailUrl": "thumbnails/lotus_7be07a4a.png",
+      "author": "Hobby The Gardener",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7be07a4a-e24b-4487-bb35-9a256d3b03c4/",
+      "fileSize": 72804
+    },
+    {
+      "id": "stone_with_cracks_and_water_pit_a52f4c17",
+      "category": "Pond",
+      "displayName": "Đá hốc nước",
+      "description": "Khối đá tự nhiên có hốc chứa nước nhỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.02,
+        "y": 0.405,
+        "z": 0.846
+      },
+      "modelUrl": "models/Pond/stone_with_cracks_and_water_pit_a52f4c17.glb",
+      "thumbnailUrl": "thumbnails/stone_with_cracks_and_water_pit_a52f4c17.png",
+      "author": "Dennis Hafemann",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/a52f4c17-5717-4e70-afda-a1abed292c4b/",
+      "fileSize": 808696
+    },
+    {
+      "id": "stylized_cartoon_water_well_fad40e58",
+      "category": "Pond",
+      "displayName": "Bể nước đá nhỏ",
+      "description": "Bể nước nhỏ xây đá, viền cây xanh.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.499,
+        "y": 0.525,
+        "z": 1.4
+      },
+      "modelUrl": "models/Pond/stylized_cartoon_water_well_fad40e58.glb",
+      "thumbnailUrl": "thumbnails/stylized_cartoon_water_well_fad40e58.png",
+      "author": "Davide Tirindelli",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/fad40e58-0bdd-4ab9-817b-5032d508a8dc/",
+      "fileSize": 1486680
+    },
+    {
+      "id": "stylized_rocky_lake_and_cliffs_42065015",
+      "category": "Pond",
+      "displayName": "Hồ đá có hòn non bộ",
+      "description": "Hồ nước viền đá với cụm đá cao giữa hồ, khoảng 26 x 25 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 25.741,
+        "y": 9.213,
+        "z": 25.462
+      },
+      "modelUrl": "models/Pond/stylized_rocky_lake_and_cliffs_42065015.glb",
+      "thumbnailUrl": "thumbnails/stylized_rocky_lake_and_cliffs_42065015.png",
+      "author": "Sharif Miah",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/42065015-0f96-42f9-ab3b-6dbb66d36306/",
+      "fileSize": 644820
+    },
+    {
+      "id": "stylized_rocky_lake_cliff_ab971425",
+      "category": "Pond",
+      "displayName": "Hồ đá tự nhiên",
+      "description": "Hồ nước viền đá tự nhiên, có hòn đá nhỏ giữa hồ, khoảng 26 x 25 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 26.198,
+        "y": 5.929,
+        "z": 25.269
+      },
+      "modelUrl": "models/Pond/stylized_rocky_lake_cliff_ab971425.glb",
+      "thumbnailUrl": "thumbnails/stylized_rocky_lake_cliff_ab971425.png",
+      "author": "Sharif Miah",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ab971425-a597-4730-9663-ca47f44a87c8/",
+      "fileSize": 833472
     }
   ]
 }

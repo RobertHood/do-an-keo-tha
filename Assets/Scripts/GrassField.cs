@@ -482,7 +482,8 @@ public class GrassField : MonoBehaviour
 
     private static bool BlocksGrass(PriceCatalogEntry entry)
     {
-        return entry != null && (entry.category == ModelCategory.House || entry.category == ModelCategory.PathWater);
+        return entry != null && (entry.category == ModelCategory.House || entry.category == ModelCategory.PathWater ||
+                                 entry.category == ModelCategory.Pond);
     }
 
     private static Renderer FindGround()
