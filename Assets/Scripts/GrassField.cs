@@ -150,7 +150,7 @@ public class GrassField : MonoBehaviour
         UnityEngine.Camera cam = UnityEngine.Camera.main;
         if (cam == null || material == null) return;
 
-        bool tooHigh = cam.transform.position.y - groundY > maxCameraHeight;
+        bool tooHigh = cam.transform.position.y - groundY > maxCameraHeight || PlanView.Is2D; // No grass in the 2D plan
         if (tooHigh != hidden)
         {
             hidden = tooHigh;

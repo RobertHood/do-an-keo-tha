@@ -30,6 +30,12 @@ for e in entries:
         e["materials"] = materials[e["id"]]
     models.append(e)
 
+# Models converted straight from BlenderKit .blend files (blenderkit/bk_convert.py)
+extra_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blenderkit", "catalog_blenderkit.json")
+if os.path.exists(extra_path):
+    have = {m["id"] for m in models}
+    models += [m for m in json.load(io.open(extra_path, encoding="utf-8")) if m["id"] not in have]
+
 catalog = {"format": "SuburbsimModelCatalog", "version": 1, "models": models}
 with io.open(os.path.join(out, "catalog.json"), "w", encoding="utf-8", newline="\n") as f:
     f.write(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")

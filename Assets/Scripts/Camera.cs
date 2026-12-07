@@ -15,6 +15,8 @@ using UnityEngine.InputSystem;
 /// - Middle-click + drag: Pan camera
 /// - Left Shift: Fast movement (boost)
 /// - Left Ctrl: Slow / precision movement
+/// - 2D plan view (SetPlanView, the "Xem 2D" toolbar button): top-down orthographic, North up; scroll zooms at the
+///   cursor, WASD / right- or middle-drag move the plan, E / Q zoom out / in
 /// </summary>
 [AddComponentMenu("Camera/Editor Camera Controller")]
 public class Camera : MonoBehaviour
@@ -66,10 +68,34 @@ public class Camera : MonoBehaviour
     [Tooltip("Smooth factor (higher is sharper, lower is softer).")]
     [SerializeField] private float smoothFactor = 15f;
 
+    [Header("2D plan view")]
+    [Tooltip("Height (m) above the ground of the top-down camera in the 2D view.")]
+    [SerializeField] private float planHeight = 300f;
+    [SerializeField] private float minPlanSize = 3f;
+    [SerializeField] private float maxPlanSize = 400f;
+
     private Vector3 targetPosition;
     private float targetYaw;
     private float targetPitch;
     private bool isLooking;
+
+    // 2D plan view: orthographic, looking straight down with North (+Z) up
+    private bool planView;
+    private float targetPlanSize;
+    private bool isPanning;
+    private UnityEngine.Camera cam;
+    private Vector3 saved3DPosition;
+    private float savedYaw;
+    private float savedPitch;
+    private bool savedOrthographic;
+    private float savedOrthoSize;
+    private float savedNear;
+    private float savedFar;
+
+    /// <summary>
+    /// True while the camera shows the 2D plan (top-down, orthographic).
+    /// </summary>
+    public bool IsPlanView => planView;
 
     private void OnEnable()
     {
@@ -96,6 +122,16 @@ public class Camera : MonoBehaviour
 
     private void Update()
     {
+        if (planView)
+        {
+            HandlePlanZoom();
+            HandlePlanMovement();
+            HandlePlanPan();
+            ApplyTransform();
+            ApplyPlanSize();
+            return;
+        }
+
         HandleRotation();
         HandleZoom();
         HandleMovement();
@@ -351,24 +387,196 @@ public class Camera : MonoBehaviour
     /// </summary>
     public void ZoomBy(float notches)
     {
+        if (planView)
+        {
+            ZoomPlan(notches, null);
+            return;
+        }
         targetPosition += transform.forward * (notches * zoomSpeed * 0.1f);
     }
 
     /// <summary>
     /// Moves up (direction &gt; 0) or down (&lt; 0) at the normal movement speed for this frame.
-    /// Call every frame while an up / down button is held.
+    /// Call every frame while an up / down button is held. In the 2D view, up zooms out and down zooms in.
     /// </summary>
     public void MoveVertical(float direction)
     {
+        if (planView)
+        {
+            ZoomPlan(-Mathf.Clamp(direction, -1f, 1f) * Time.deltaTime * 6f, null);
+            return;
+        }
         targetPosition += Vector3.up * (Mathf.Clamp(direction, -1f, 1f) * moveSpeed * Time.deltaTime);
     }
 
     /// <summary>
     /// Turns the camera smoothly to face a compass bearing (0 = North, +Z), keeping its pitch.
+    /// (The 2D view always has North up.)
     /// </summary>
     public void SetYaw(float yaw)
     {
+        if (planView) return;
         targetYaw += Mathf.DeltaAngle(targetYaw, yaw);
+    }
+
+    // ------------------------------------------------------------------ 2D plan view
+
+    /// <summary>
+    /// Switches between the 3D view and the 2D plan: a top-down orthographic view centred on focus that shows
+    /// size metres from the middle to the top edge of the screen. Leaving the plan returns to the 3D view as it was.
+    /// </summary>
+    public void SetPlanView(bool on, Vector3 focus, float size)
+    {
+        if (on == planView) return;
+        if (cam == null) cam = GetComponent<UnityEngine.Camera>();
+        ReleaseCursor();
+        isPanning = false;
+
+        if (on)
+        {
+            saved3DPosition = targetPosition;
+            savedYaw = targetYaw;
+            savedPitch = targetPitch;
+            planView = true;
+
+            targetPosition = new Vector3(focus.x, focus.y + planHeight, focus.z);
+            targetYaw = 0f;
+            targetPitch = 90f;
+            targetPlanSize = Mathf.Clamp(size, minPlanSize, maxPlanSize);
+            if (cam != null)
+            {
+                savedOrthographic = cam.orthographic;
+                savedOrthoSize = cam.orthographicSize;
+                savedNear = cam.nearClipPlane;
+                savedFar = cam.farClipPlane;
+                cam.orthographic = true;
+                cam.orthographicSize = targetPlanSize;
+                cam.nearClipPlane = 1f;
+                cam.farClipPlane = planHeight + 200f;
+            }
+        }
+        else
+        {
+            planView = false;
+            targetPosition = saved3DPosition;
+            targetYaw = savedYaw;
+            targetPitch = savedPitch;
+            if (cam != null)
+            {
+                cam.orthographic = savedOrthographic;
+                cam.orthographicSize = savedOrthoSize;
+                cam.nearClipPlane = savedNear;
+                cam.farClipPlane = savedFar;
+            }
+        }
+
+        // Jump straight to the new view instead of swinging the camera across
+        transform.SetPositionAndRotation(targetPosition, Quaternion.Euler(targetPitch, targetYaw, 0f));
+    }
+
+    private void HandlePlanZoom()
+    {
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) return;
+
+        float notches = 0f;
+#if ENABLE_INPUT_SYSTEM
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return;
+        float rawScroll = mouse.scroll.ReadValue().y;
+        if (Mathf.Abs(rawScroll) > 0.01f) notches = Mathf.Abs(rawScroll) >= 120f ? rawScroll / 120f : Mathf.Sign(rawScroll);
+        Vector2 pointer = mouse.position.ReadValue();
+#else
+        notches = Input.GetAxis("Mouse ScrollWheel") * 10f;
+        Vector2 pointer = Input.mousePosition;
+#endif
+        if (Mathf.Abs(notches) > 0.001f) ZoomPlan(notches, pointer);
+    }
+
+    /// <summary>
+    /// Zooms the plan in (notches &gt; 0) or out, keeping the ground point under the cursor (or the screen centre) still.
+    /// </summary>
+    private void ZoomPlan(float notches, Vector2? pointer)
+    {
+        float oldSize = targetPlanSize;
+        float newSize = Mathf.Clamp(oldSize * Mathf.Pow(0.88f, notches), minPlanSize, maxPlanSize);
+        targetPlanSize = newSize;
+
+        if (pointer.HasValue && Screen.height > 0)
+        {
+            // Screen right = +X, screen up = +Z in the plan
+            Vector2 fromCentre = pointer.Value - new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            float worldPerPixelChange = 2f * (oldSize - newSize) / Screen.height;
+            targetPosition += new Vector3(fromCentre.x, 0f, fromCentre.y) * worldPerPixelChange;
+        }
+    }
+
+    private void HandlePlanMovement()
+    {
+        if (UIBuild.IsTyping()) return;
+
+        Vector2 dir = Vector2.zero;
+        bool fast = false;
+#if ENABLE_INPUT_SYSTEM
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null) return;
+        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) dir.y += 1f;
+        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) dir.y -= 1f;
+        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) dir.x += 1f;
+        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) dir.x -= 1f;
+        fast = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+        bool zoomIn = keyboard.qKey.isPressed || keyboard.cKey.isPressed || keyboard.pageDownKey.isPressed;
+        bool zoomOut = keyboard.eKey.isPressed || keyboard.spaceKey.isPressed || keyboard.pageUpKey.isPressed;
+#else
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) dir.y += 1f;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) dir.y -= 1f;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) dir.x += 1f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) dir.x -= 1f;
+        fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        bool zoomIn = Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.C) || Input.GetKey(KeyCode.PageDown);
+        bool zoomOut = Input.GetKey(KeyCode.E) || Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.PageUp);
+#endif
+        if (zoomIn != zoomOut) MoveVertical(zoomOut ? 1f : -1f);
+        if (dir.sqrMagnitude < 0.0001f) return;
+
+        // Pan about one screen height every ~1.5 s, whatever the zoom
+        float speed = targetPlanSize * 1.3f * (fast ? fastMoveMultiplier : 1f);
+        dir.Normalize();
+        targetPosition += new Vector3(dir.x, 0f, dir.y) * (speed * Time.deltaTime);
+    }
+
+    /// <summary>
+    /// Middle- or right-drag moves the plan with the cursor (no looking around in 2D).
+    /// </summary>
+    private void HandlePlanPan()
+    {
+#if ENABLE_INPUT_SYSTEM
+        Mouse mouse = Mouse.current;
+        if (mouse == null) return;
+        bool pressed = mouse.middleButton.isPressed || mouse.rightButton.isPressed;
+        bool started = mouse.middleButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+        Vector2 delta = mouse.delta.ReadValue();
+#else
+        bool pressed = Input.GetMouseButton(2) || Input.GetMouseButton(1);
+        bool started = Input.GetMouseButtonDown(2) || Input.GetMouseButtonDown(1);
+        Vector2 delta = new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 20f;
+#endif
+        bool blocked = (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject()) ||
+                       (ModelMovement.Instance != null && ModelMovement.Instance.IsDragging) ||
+                       (LandBoundaryEditor.Instance != null && LandBoundaryEditor.Instance.IsWaitingForSplit);
+        if (started) isPanning = !blocked;
+        if (!pressed) isPanning = false;
+        if (!isPanning || Screen.height <= 0) return;
+
+        float worldPerPixel = 2f * targetPlanSize / Screen.height;
+        targetPosition -= new Vector3(delta.x, 0f, delta.y) * worldPerPixel;
+    }
+
+    private void ApplyPlanSize()
+    {
+        if (cam == null) return;
+        cam.orthographicSize = smoothMovement
+            ? Mathf.Lerp(cam.orthographicSize, targetPlanSize, 1f - Mathf.Exp(-smoothFactor * Time.deltaTime))
+            : targetPlanSize;
     }
 
     private void ReleaseCursor()

@@ -1922,6 +1922,2112 @@
       "license": "royalty_free",
       "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/fe1198b6-5cd4-4a69-a7a6-64b549f0d350/",
       "fileSize": 899284
+    },
+    {
+      "id": "fountain_grass_planter_00627b75",
+      "category": "Decor",
+      "displayName": "Thùng cỏ đuôi chồn",
+      "description": "Cỏ cảnh xanh trong thùng gỗ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.109,
+        "y": 0.943,
+        "z": 1.111
+      },
+      "modelUrl": "models/Decor/fountain_grass_planter_00627b75.glb",
+      "thumbnailUrl": "thumbnails/fountain_grass_planter_00627b75.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/00627b75-b376-4777-9b16-767d8dcf7109/",
+      "fileSize": 1168584
+    },
+    {
+      "id": "large_flower_pot_with_plant_b2423033",
+      "category": "Decor",
+      "displayName": "Chậu cây lớn hoa văn",
+      "description": "Cây lá xanh trong chậu lớn vân sọc.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.154,
+        "y": 1.283,
+        "z": 1.074
+      },
+      "modelUrl": "models/Decor/large_flower_pot_with_plant_b2423033.glb",
+      "thumbnailUrl": "thumbnails/large_flower_pot_with_plant_b2423033.png",
+      "author": "Rick Van Dyk",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/b2423033-90d4-4ed9-9e00-81aff1793632/",
+      "fileSize": 688172
+    },
+    {
+      "id": "lavender_flower_tub_planter_877a8fff",
+      "category": "Decor",
+      "displayName": "Thùng hoa oải hương",
+      "description": "Hoa oải hương tím trong thùng gỗ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.831,
+        "y": 2.069,
+        "z": 1.917
+      },
+      "modelUrl": "models/Decor/lavender_flower_tub_planter_877a8fff.glb",
+      "thumbnailUrl": "thumbnails/lavender_flower_tub_planter_877a8fff.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/877a8fff-c94d-4e82-9317-9b0feb823fcc/",
+      "fileSize": 916916
+    },
+    {
+      "id": "mailbox_2b7f5844",
+      "category": "Decor",
+      "displayName": "Hộp thư inox",
+      "description": "Hộp thư inox hiện đại trên chân đứng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "khac",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.168,
+        "y": 1.233,
+        "z": 0.569
+      },
+      "modelUrl": "models/Decor/mailbox_2b7f5844.glb",
+      "thumbnailUrl": "thumbnails/mailbox_2b7f5844.png",
+      "author": "Jan Holinka",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/2b7f5844-8de1-4c39-a265-17f939777939/",
+      "fileSize": 149396
+    },
+    {
+      "id": "plant_ephedra_potted_078e4155",
+      "category": "Decor",
+      "displayName": "Chậu cỏ ma hoàng",
+      "description": "Cỏ cảnh lá nâu trong thùng gỗ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.401,
+        "y": 1.164,
+        "z": 1.387
+      },
+      "modelUrl": "models/Decor/plant_ephedra_potted_078e4155.glb",
+      "thumbnailUrl": "thumbnails/plant_ephedra_potted_078e4155.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/078e4155-32f4-42a1-8324-9c80cd7d19cb/",
+      "fileSize": 856428
+    },
+    {
+      "id": "shore_rock_5aa9177c",
+      "category": "Decor",
+      "displayName": "Tảng đá cảnh lớn",
+      "description": "Khối đá tự nhiên lớn trang trí sân vườn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "khac",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.99,
+        "y": 1.96,
+        "z": 2.406
+      },
+      "modelUrl": "models/Decor/shore_rock_5aa9177c.glb",
+      "thumbnailUrl": "thumbnails/shore_rock_5aa9177c.png",
+      "author": "Łukasz Wilkoń",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/5aa9177c-131a-45da-87f1-2a986884337f/",
+      "fileSize": 351972
+    },
+    {
+      "id": "small_rock_5c460834",
+      "category": "Decor",
+      "displayName": "Hòn đá nhỏ",
+      "description": "Hòn đá tự nhiên nhỏ trang trí.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "khac",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.599,
+        "y": 0.317,
+        "z": 0.376
+      },
+      "modelUrl": "models/Decor/small_rock_5c460834.glb",
+      "thumbnailUrl": "thumbnails/small_rock_5c460834.png",
+      "author": "Steffen",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/5c460834-1d11-425f-bc35-cb30bf35b0cd/",
+      "fileSize": 367248
+    },
+    {
+      "id": "stylized_garden_gnome_statues_4e69a79f",
+      "category": "Decor",
+      "displayName": "Tượng chú lùn sân vườn",
+      "description": "Tượng chú lùn bằng đá nhỏ trang trí.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "tuong",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.202,
+        "y": 0.349,
+        "z": 0.228
+      },
+      "modelUrl": "models/Decor/stylized_garden_gnome_statues_4e69a79f.glb",
+      "thumbnailUrl": "thumbnails/stylized_garden_gnome_statues_4e69a79f.png",
+      "author": "Bridge Studio",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/4e69a79f-32fd-4b12-ad7f-29a464f4557f/",
+      "fileSize": 220380
+    },
+    {
+      "id": "stylized_mailbox_52f6049f",
+      "category": "Decor",
+      "displayName": "Hộp thư cột gỗ",
+      "description": "Hộp thư đỏ trên cột gỗ, đế cỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "khac",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.188,
+        "y": 1.772,
+        "z": 2.188
+      },
+      "modelUrl": "models/Decor/stylized_mailbox_52f6049f.glb",
+      "thumbnailUrl": "thumbnails/stylized_mailbox_52f6049f.png",
+      "author": "sahil sharma",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/52f6049f-289a-4eea-adbc-473f8e629b0a/",
+      "fileSize": 2217944
+    },
+    {
+      "id": "arbor_4k_92759191",
+      "category": "FenceGate",
+      "displayName": "Cổng vòm gỗ leo hoa",
+      "description": "Cổng vòm gỗ có lưới cho cây leo.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cong",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.495,
+        "y": 2.857,
+        "z": 1.011
+      },
+      "modelUrl": "models/FenceGate/arbor_4k_92759191.glb",
+      "thumbnailUrl": "thumbnails/arbor_4k_92759191.png",
+      "author": "CGHermit",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/92759191-b70a-40f2-9e22-906260118b28/",
+      "fileSize": 587552
+    },
+    {
+      "id": "fence_segment_90646141",
+      "category": "FenceGate",
+      "displayName": "Hàng rào gạch hoa sắt",
+      "description": "Hàng rào trụ gạch đỏ và hoa sắt uốn, dài khoảng 8 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 7.691,
+        "y": 1.761,
+        "z": 0.473
+      },
+      "modelUrl": "models/FenceGate/fence_segment_90646141.glb",
+      "thumbnailUrl": "thumbnails/fence_segment_90646141.png",
+      "author": "Dal Roron",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/90646141-8845-4c46-91cb-6979bfbd1120/",
+      "fileSize": 387196
+    },
+    {
+      "id": "fence_segment_b4920c0b",
+      "category": "FenceGate",
+      "displayName": "Hàng rào sắt sọc chéo",
+      "description": "Đoạn hàng rào sắt đen hoa văn sọc chéo, dài khoảng 5 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 5.105,
+        "y": 1.468,
+        "z": 0.15
+      },
+      "modelUrl": "models/FenceGate/fence_segment_b4920c0b.glb",
+      "thumbnailUrl": "thumbnails/fence_segment_b4920c0b.png",
+      "author": "Dal Roron",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/b4920c0b-616f-41fe-a1b8-fbf2fb7ed8ef/",
+      "fileSize": 96948
+    },
+    {
+      "id": "graveyard_fenced_wall_1m_de3265f9",
+      "category": "FenceGate",
+      "displayName": "Tường rào đá song sắt",
+      "description": "Tường đá thấp với song sắt nhọn, dài 1 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.0,
+        "y": 1.507,
+        "z": 0.392
+      },
+      "modelUrl": "models/FenceGate/graveyard_fenced_wall_1m_de3265f9.glb",
+      "thumbnailUrl": "thumbnails/graveyard_fenced_wall_1m_de3265f9.png",
+      "author": "The-Mark Entertainment",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/de3265f9-3e3c-457f-9e80-107597244fac/",
+      "fileSize": 340144
+    },
+    {
+      "id": "stone_rock_wall_low_poly_pbr_401a0d10",
+      "category": "FenceGate",
+      "displayName": "Tường rào đá",
+      "description": "Đoạn tường đá thấp.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.632,
+        "y": 0.8,
+        "z": 0.556
+      },
+      "modelUrl": "models/FenceGate/stone_rock_wall_low_poly_pbr_401a0d10.glb",
+      "thumbnailUrl": "thumbnails/stone_rock_wall_low_poly_pbr_401a0d10.png",
+      "author": "James Middleton",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/401a0d10-2048-4bd6-bf75-b095ec3b4bb0/",
+      "fileSize": 216708
+    },
+    {
+      "id": "wood_fence_63fb00e4",
+      "category": "FenceGate",
+      "displayName": "Hàng rào gỗ đầu nhọn",
+      "description": "Đoạn hàng rào ván gỗ đầu nhọn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.435,
+        "y": 2.187,
+        "z": 0.061
+      },
+      "modelUrl": "models/FenceGate/wood_fence_63fb00e4.glb",
+      "thumbnailUrl": "thumbnails/wood_fence_63fb00e4.png",
+      "author": "Ilya Esmailzadeh",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/63fb00e4-d6e1-433c-a4fd-229c09a88fc1/",
+      "fileSize": 445164
+    },
+    {
+      "id": "wooden_fence_44_c182f519",
+      "category": "FenceGate",
+      "displayName": "Hàng rào gỗ con tiện",
+      "description": "Đoạn hàng rào gỗ sơn trắng, chấn song tiện.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "hang_rao",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.829,
+        "y": 1.219,
+        "z": 0.102
+      },
+      "modelUrl": "models/FenceGate/wooden_fence_44_c182f519.glb",
+      "thumbnailUrl": "thumbnails/wooden_fence_44_c182f519.png",
+      "author": "DarkEnD",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/c182f519-3012-404f-818c-054f961c08cb/",
+      "fileSize": 80264
+    },
+    {
+      "id": "arnot_patio_chair_cdbe08fe",
+      "category": "GardenFurniture",
+      "displayName": "Ghế hiên gỗ",
+      "description": "Ghế gỗ ngả lưng, mặt lưới, có gối tựa.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.669,
+        "y": 0.922,
+        "z": 1.007
+      },
+      "modelUrl": "models/GardenFurniture/arnot_patio_chair_cdbe08fe.glb",
+      "thumbnailUrl": "thumbnails/arnot_patio_chair_cdbe08fe.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/cdbe08fe-b81c-4846-9f72-61c88604bab4/",
+      "fileSize": 679768
+    },
+    {
+      "id": "beach_umbrella_71271375",
+      "category": "GardenFurniture",
+      "displayName": "Dù che nắng",
+      "description": "Dù vải lớn che nắng sân vườn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.684,
+        "y": 2.762,
+        "z": 2.684
+      },
+      "modelUrl": "models/GardenFurniture/beach_umbrella_71271375.glb",
+      "thumbnailUrl": "thumbnails/beach_umbrella_71271375.png",
+      "author": "Priscila de Melo",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/71271375-d1a0-400d-bda5-316ee539a42e/",
+      "fileSize": 230272
+    },
+    {
+      "id": "bridge_bench_between_two_planters_7559d7fe",
+      "category": "GardenFurniture",
+      "displayName": "Ghế băng giữa hai bồn cây",
+      "description": "Ghế gỗ dài nối hai bồn cây đá.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.677,
+        "y": 1.344,
+        "z": 1.529
+      },
+      "modelUrl": "models/GardenFurniture/bridge_bench_between_two_planters_7559d7fe.glb",
+      "thumbnailUrl": "thumbnails/bridge_bench_between_two_planters_7559d7fe.png",
+      "author": "Elena Istratova",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7559d7fe-440b-49a6-93a7-56a43e166117/",
+      "fileSize": 1077460
+    },
+    {
+      "id": "eddy_outdoor_sofa_a761c69d",
+      "category": "GardenFurniture",
+      "displayName": "Bộ sofa ngoài trời",
+      "description": "Sofa góc ngoài trời, khung gỗ, đệm trắng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.022,
+        "y": 1.022,
+        "z": 2.79
+      },
+      "modelUrl": "models/GardenFurniture/eddy_outdoor_sofa_a761c69d.glb",
+      "thumbnailUrl": "thumbnails/eddy_outdoor_sofa_a761c69d.png",
+      "author": "Francisco G. Gonzalez Achá",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/a761c69d-9cef-472e-8d2c-049c035ba1de/",
+      "fileSize": 1060192
+    },
+    {
+      "id": "folding_swing_lounger_set_16f89942",
+      "category": "GardenFurniture",
+      "displayName": "Bộ ghế xếp thư giãn",
+      "description": "Hai ghế xếp gỗ ngả lưng và bàn nhỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.453,
+        "y": 0.931,
+        "z": 1.216
+      },
+      "modelUrl": "models/GardenFurniture/folding_swing_lounger_set_16f89942.glb",
+      "thumbnailUrl": "thumbnails/folding_swing_lounger_set_16f89942.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/16f89942-4220-465f-910b-4e9f1ebdea57/",
+      "fileSize": 376148
+    },
+    {
+      "id": "garden_bench_6d9ba714",
+      "category": "GardenFurniture",
+      "displayName": "Ghế băng gỗ tếch",
+      "description": "Ghế băng gỗ tếch, tựa lưng uốn cong.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.553,
+        "y": 1.014,
+        "z": 0.711
+      },
+      "modelUrl": "models/GardenFurniture/garden_bench_6d9ba714.glb",
+      "thumbnailUrl": "thumbnails/garden_bench_6d9ba714.png",
+      "author": "Cambur theGrey",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6d9ba714-e422-4073-ae9f-ef81650e2c4a/",
+      "fileSize": 126780
+    },
+    {
+      "id": "mallorca_round_outdoor_dining_table_set_8815b5d7",
+      "category": "GardenFurniture",
+      "displayName": "Bộ bàn ăn tròn ngoài trời",
+      "description": "Bàn tròn gỗ và 4 ghế có đệm.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.854,
+        "y": 0.85,
+        "z": 1.854
+      },
+      "modelUrl": "models/GardenFurniture/mallorca_round_outdoor_dining_table_set_8815b5d7.glb",
+      "thumbnailUrl": "thumbnails/mallorca_round_outdoor_dining_table_set_8815b5d7.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/8815b5d7-b853-4fd5-8260-dd808ce3ae58/",
+      "fileSize": 341308
+    },
+    {
+      "id": "outdoor_dining_table_6b05c058",
+      "category": "GardenFurniture",
+      "displayName": "Bộ bàn ăn kính ngoài trời",
+      "description": "Bàn mặt kính và 4 ghế lưới khung đen.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.798,
+        "y": 0.918,
+        "z": 1.404
+      },
+      "modelUrl": "models/GardenFurniture/outdoor_dining_table_6b05c058.glb",
+      "thumbnailUrl": "thumbnails/outdoor_dining_table_6b05c058.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6b05c058-f9bb-4be5-8c4e-cf5ecb4a56d7/",
+      "fileSize": 434880
+    },
+    {
+      "id": "outdoor_furniture_set_6aff1738",
+      "category": "GardenFurniture",
+      "displayName": "Bộ ghế bành ngoài trời",
+      "description": "4 ghế bành gỗ và bàn tròn thấp trên thảm.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.592,
+        "y": 0.702,
+        "z": 3.542
+      },
+      "modelUrl": "models/GardenFurniture/outdoor_furniture_set_6aff1738.glb",
+      "thumbnailUrl": "thumbnails/outdoor_furniture_set_6aff1738.png",
+      "author": "Felipe de Melo",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6aff1738-e8b5-43c0-bef8-f52123047bc5/",
+      "fileSize": 853940
+    },
+    {
+      "id": "outdoor_sun_lounger_f25b44d3",
+      "category": "GardenFurniture",
+      "displayName": "Ghế tắm nắng có mái che",
+      "description": "Ghế nằm khung kim loại, đệm trắng, mái vải nhỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.791,
+        "y": 1.429,
+        "z": 2.025
+      },
+      "modelUrl": "models/GardenFurniture/outdoor_sun_lounger_f25b44d3.glb",
+      "thumbnailUrl": "thumbnails/outdoor_sun_lounger_f25b44d3.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/f25b44d3-f2c1-4f8c-a733-b4394950848c/",
+      "fileSize": 650572
+    },
+    {
+      "id": "patio_table_and_chairs_521f3dbe",
+      "category": "GardenFurniture",
+      "displayName": "Bộ bàn ghế sắt sân hiên",
+      "description": "Bàn tròn và 4 ghế sắt lưới.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.353,
+        "y": 0.884,
+        "z": 2.324
+      },
+      "modelUrl": "models/GardenFurniture/patio_table_and_chairs_521f3dbe.glb",
+      "thumbnailUrl": "thumbnails/patio_table_and_chairs_521f3dbe.png",
+      "author": "Rick Van Dyk",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/521f3dbe-8a39-4f0b-908d-3a05586edde0/",
+      "fileSize": 581724
+    },
+    {
+      "id": "safavieh_kamran_garden_bench_bf3eb645",
+      "category": "GardenFurniture",
+      "displayName": "Ghế băng sân vườn xanh",
+      "description": "Ghế băng gỗ sơn xanh, tựa lưng uốn cong.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.544,
+        "y": 0.82,
+        "z": 0.461
+      },
+      "modelUrl": "models/GardenFurniture/safavieh_kamran_garden_bench_bf3eb645.glb",
+      "thumbnailUrl": "thumbnails/safavieh_kamran_garden_bench_bf3eb645.png",
+      "author": "Mac Orion",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/bf3eb645-a6f8-4eb7-8f36-33d37e92033e/",
+      "fileSize": 350404
+    },
+    {
+      "id": "santo_ecru_folding_lounge_chair_93afd3fd",
+      "category": "GardenFurniture",
+      "displayName": "Ghế xếp dây thừng",
+      "description": "Ghế gỗ xếp gọn, lưng đan dây.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.634,
+        "y": 0.817,
+        "z": 0.737
+      },
+      "modelUrl": "models/GardenFurniture/santo_ecru_folding_lounge_chair_93afd3fd.glb",
+      "thumbnailUrl": "thumbnails/santo_ecru_folding_lounge_chair_93afd3fd.png",
+      "author": "Duy Ngo",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/93afd3fd-e7c3-42d0-b3d9-d5bc9cb913fe/",
+      "fileSize": 449480
+    },
+    {
+      "id": "steel_pergola_with_canopy_68b3d46a",
+      "category": "GardenFurniture",
+      "displayName": "Giàn che thép có mái vải",
+      "description": "Giàn pergola khung thép đen, mái vải xếp.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "khac",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.426,
+        "y": 2.292,
+        "z": 3.426
+      },
+      "modelUrl": "models/GardenFurniture/steel_pergola_with_canopy_68b3d46a.glb",
+      "thumbnailUrl": "thumbnails/steel_pergola_with_canopy_68b3d46a.png",
+      "author": "Ricardo Soares",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/68b3d46a-27b8-497a-b61e-9951a4d020d2/",
+      "fileSize": 637672
+    },
+    {
+      "id": "wooden_gazebo_a03817ca",
+      "category": "GardenFurniture",
+      "displayName": "Chòi gỗ có xích đu",
+      "description": "Chòi gỗ mái xanh với bàn ghế bên trong.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ghe_ban",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.494,
+        "y": 2.944,
+        "z": 2.99
+      },
+      "modelUrl": "models/GardenFurniture/wooden_gazebo_a03817ca.glb",
+      "thumbnailUrl": "thumbnails/wooden_gazebo_a03817ca.png",
+      "author": "Volodymyr Shmorhun",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/a03817ca-45a9-48c2-aeaf-1789ab424aaa/",
+      "fileSize": 631592
+    },
+    {
+      "id": "farmhouse_style_home_911075jvd_06f99174",
+      "category": "House",
+      "displayName": "Nhà kiểu trang trại",
+      "description": "Nhà hai tầng trắng phong cách farmhouse, mái tôn, có ống khói.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 9.38,
+        "y": 6.677,
+        "z": 9.216
+      },
+      "modelUrl": "models/House/farmhouse_style_home_911075jvd_06f99174.glb",
+      "thumbnailUrl": "thumbnails/farmhouse_style_home_911075jvd_06f99174.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/06f99174-996c-4933-a0e2-56191fed8ad1/",
+      "fileSize": 3305672
+    },
+    {
+      "id": "house_b5e37390",
+      "category": "House",
+      "displayName": "Nhà mái dốc chữ L",
+      "description": "Nhà tường trắng mái dốc xám, mặt bằng chữ L.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 3.976,
+        "y": 0.0,
+        "z": 11.584
+      },
+      "baseSize": {
+        "x": 16.148,
+        "y": 7.47,
+        "z": 24.179
+      },
+      "modelUrl": "models/House/house_b5e37390.glb",
+      "thumbnailUrl": "thumbnails/house_b5e37390.png",
+      "author": "Jan Holinka",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/b5e37390-100f-4673-8b9e-6beeb8b89f95/",
+      "fileSize": 1886180
+    },
+    {
+      "id": "mediterranean_villa_5d81be6f",
+      "category": "House",
+      "displayName": "Biệt thự Địa Trung Hải",
+      "description": "Biệt thự hai tầng phong cách Địa Trung Hải, ban công và mái ngói.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": -1.949,
+        "y": 0.0,
+        "z": 3.189
+      },
+      "baseSize": {
+        "x": 18.903,
+        "y": 7.606,
+        "z": 11.391
+      },
+      "modelUrl": "models/House/mediterranean_villa_5d81be6f.glb",
+      "thumbnailUrl": "thumbnails/mediterranean_villa_5d81be6f.png",
+      "author": "Le Gur",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/5d81be6f-0f28-4efc-89fe-1ce37931df9f/",
+      "fileSize": 8914804
+    },
+    {
+      "id": "modern_3_bedroom_bungalow_23d05706",
+      "category": "House",
+      "displayName": "Nhà cấp 4 ba phòng ngủ",
+      "description": "Nhà một tầng hiện đại, 3 phòng ngủ, ốp gỗ mặt tiền.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 90.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 7.215,
+        "y": 0.0,
+        "z": -1.401
+      },
+      "baseSize": {
+        "x": 17.04,
+        "y": 5.616,
+        "z": 12.044
+      },
+      "modelUrl": "models/House/modern_3_bedroom_bungalow_23d05706.glb",
+      "thumbnailUrl": "thumbnails/modern_3_bedroom_bungalow_23d05706.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/23d05706-550e-431a-92f3-f56e40adb8e8/",
+      "fileSize": 3379444
+    },
+    {
+      "id": "modern_barndominium_house_9ee14e43",
+      "category": "House",
+      "displayName": "Nhà kiểu barndominium",
+      "description": "Nhà một tầng lớn kiểu barndominium, có gara nhiều xe.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 90.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 10.723,
+        "y": 0.0,
+        "z": 6.992
+      },
+      "baseSize": {
+        "x": 33.661,
+        "y": 7.015,
+        "z": 18.225
+      },
+      "modelUrl": "models/House/modern_barndominium_house_9ee14e43.glb",
+      "thumbnailUrl": "thumbnails/modern_barndominium_house_9ee14e43.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/9ee14e43-5cfc-4248-b1dd-922f767896ac/",
+      "fileSize": 2384696
+    },
+    {
+      "id": "modern_cabin_house_c69299c0",
+      "category": "House",
+      "displayName": "Nhà cabin hiện đại",
+      "description": "Nhà một tầng hiện đại, mái bằng, hiên rộng và bậc thềm.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 90.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 6.326,
+        "y": 0.0,
+        "z": -1.285
+      },
+      "baseSize": {
+        "x": 16.408,
+        "y": 4.245,
+        "z": 12.452
+      },
+      "modelUrl": "models/House/modern_cabin_house_c69299c0.glb",
+      "thumbnailUrl": "thumbnails/modern_cabin_house_c69299c0.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/c69299c0-eb09-4073-888e-d5d658495c61/",
+      "fileSize": 3690736
+    },
+    {
+      "id": "modern_contemporary_suburban_house_492db955",
+      "category": "House",
+      "displayName": "Nhà phố hiện đại hai tầng",
+      "description": "Nhà hai tầng hiện đại, tường trắng phối ốp nâu, bậc thềm trước.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 10.686,
+        "y": 6.854,
+        "z": 19.802
+      },
+      "modelUrl": "models/House/modern_contemporary_suburban_house_492db955.glb",
+      "thumbnailUrl": "thumbnails/modern_contemporary_suburban_house_492db955.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/492db955-0ef1-4d75-8b88-bbbf601441d5/",
+      "fileSize": 4567404
+    },
+    {
+      "id": "modern_house_raven_edb5fe87",
+      "category": "House",
+      "displayName": "Nhà hiện đại mái dốc Raven",
+      "description": "Nhà hiện đại hai tầng, mái dốc lợp tôn, cửa kính lớn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 90.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 3.992,
+        "y": 0.0,
+        "z": -0.35
+      },
+      "baseSize": {
+        "x": 10.366,
+        "y": 7.101,
+        "z": 11.999
+      },
+      "modelUrl": "models/House/modern_house_raven_edb5fe87.glb",
+      "thumbnailUrl": "thumbnails/modern_house_raven_edb5fe87.png",
+      "author": "Nick Kotik",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/edb5fe87-2042-4c16-b1ea-a01c03ba0a29/",
+      "fileSize": 5150912
+    },
+    {
+      "id": "modern_house_villa_5f1b9f51",
+      "category": "House",
+      "displayName": "Biệt thự hiện đại một tầng",
+      "description": "Biệt thự một tầng mái bằng, tường trắng, vách kính lớn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 270.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": -11.923,
+        "y": 0.0,
+        "z": -3.938
+      },
+      "baseSize": {
+        "x": 27.976,
+        "y": 4.49,
+        "z": 27.919
+      },
+      "modelUrl": "models/House/modern_house_villa_5f1b9f51.glb",
+      "thumbnailUrl": "thumbnails/modern_house_villa_5f1b9f51.png",
+      "author": "Sean Turner",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/5f1b9f51-48dc-4bd8-8756-8be51c136491/",
+      "fileSize": 4674732
+    },
+    {
+      "id": "modern_wooden_house_bb9147e4",
+      "category": "House",
+      "displayName": "Nhà gỗ hiện đại có hiên",
+      "description": "Nhà gỗ một tầng, mái tôn, hiên bao quanh.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": -1.76,
+        "y": 0.0,
+        "z": 9.035
+      },
+      "baseSize": {
+        "x": 14.85,
+        "y": 7.078,
+        "z": 19.514
+      },
+      "modelUrl": "models/House/modern_wooden_house_bb9147e4.glb",
+      "thumbnailUrl": "thumbnails/modern_wooden_house_bb9147e4.png",
+      "author": "Nick Kotik",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/bb9147e4-f14b-4a08-b00e-bf73be17f93c/",
+      "fileSize": 1695404
+    },
+    {
+      "id": "wooden_house_munich_6162cdfd",
+      "category": "House",
+      "displayName": "Nhà gỗ Munich",
+      "description": "Nhà gỗ hai tầng lớn kiểu châu Âu, ban công và mái dốc.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 270.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": -10.139,
+        "y": 0.0,
+        "z": -5.293
+      },
+      "baseSize": {
+        "x": 24.837,
+        "y": 8.334,
+        "z": 19.002
+      },
+      "modelUrl": "models/House/wooden_house_munich_6162cdfd.glb",
+      "thumbnailUrl": "thumbnails/wooden_house_munich_6162cdfd.png",
+      "author": "Nick Kotik",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6162cdfd-9611-48ab-bd18-80cfa738a30d/",
+      "fileSize": 1528148
+    },
+    {
+      "id": "wooden_house_timbera_7c7224b5",
+      "category": "House",
+      "displayName": "Nhà gỗ Timbera",
+      "description": "Nhà gỗ một tầng, mái tôn, hiên trước có cột gỗ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 90.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": 3.079,
+        "y": 0.0,
+        "z": -1.762
+      },
+      "baseSize": {
+        "x": 9.312,
+        "y": 4.752,
+        "z": 13.191
+      },
+      "modelUrl": "models/House/wooden_house_timbera_7c7224b5.glb",
+      "thumbnailUrl": "thumbnails/wooden_house_timbera_7c7224b5.png",
+      "author": "Nick Kotik",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7c7224b5-4f1a-4a28-970d-4afd3f7ec120/",
+      "fileSize": 1356320
+    },
+    {
+      "id": "wooden_summerhouse_with_terrance_18cc8d1c",
+      "category": "House",
+      "displayName": "Nhà gỗ nghỉ dưỡng có sân hiên",
+      "description": "Nhà gỗ nhỏ mái chữ A, vách kính và sàn hiên gỗ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "nha",
+      "frontYawOffset": 0.0,
+      "hasDoor": true,
+      "doorOffset": {
+        "x": -1.287,
+        "y": 0.0,
+        "z": 2.052
+      },
+      "baseSize": {
+        "x": 9.121,
+        "y": 6.64,
+        "z": 10.091
+      },
+      "modelUrl": "models/House/wooden_summerhouse_with_terrance_18cc8d1c.glb",
+      "thumbnailUrl": "thumbnails/wooden_summerhouse_with_terrance_18cc8d1c.png",
+      "author": "Ernest Szarek",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/18cc8d1c-8aaa-4ebd-9dfc-f59b861b373b/",
+      "fileSize": 1474536
+    },
+    {
+      "id": "classic_lamp_post_bd5c5e9c",
+      "category": "Lighting",
+      "displayName": "Cột đèn cổ điển hai bóng",
+      "description": "Cột đèn sắt đen cổ điển, hai bóng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.932,
+        "y": 2.977,
+        "z": 0.368
+      },
+      "modelUrl": "models/Lighting/classic_lamp_post_bd5c5e9c.glb",
+      "thumbnailUrl": "thumbnails/classic_lamp_post_bd5c5e9c.png",
+      "author": "Danilo Castro",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/bd5c5e9c-7594-4265-8407-7dab0e4fe647/",
+      "fileSize": 1452864
+    },
+    {
+      "id": "japanese_street_lamp_b169d974",
+      "category": "Lighting",
+      "displayName": "Đèn trụ kiểu Nhật",
+      "description": "Đèn trụ gỗ đỏ, mái ngói kiểu Nhật.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.305,
+        "y": 2.777,
+        "z": 0.821
+      },
+      "modelUrl": "models/Lighting/japanese_street_lamp_b169d974.glb",
+      "thumbnailUrl": "thumbnails/japanese_street_lamp_b169d974.png",
+      "author": "Vertex Horizons",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/b169d974-9366-410f-b458-676da57d0221/",
+      "fileSize": 255248
+    },
+    {
+      "id": "old_japanese_lantern_sakura_52ddf529",
+      "category": "Lighting",
+      "displayName": "Đèn đá kiểu Nhật cổ",
+      "description": "Đèn đá tōrō cổ kiểu Nhật.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.727,
+        "y": 1.731,
+        "z": 0.728
+      },
+      "modelUrl": "models/Lighting/old_japanese_lantern_sakura_52ddf529.glb",
+      "thumbnailUrl": "thumbnails/old_japanese_lantern_sakura_52ddf529.png",
+      "author": "Mikhail Zabolotny",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/52ddf529-c03b-47e5-be1c-e4ecbf3f13f1/",
+      "fileSize": 377368
+    },
+    {
+      "id": "outdoor_lantern_0474493f",
+      "category": "Lighting",
+      "displayName": "Đèn lồng nến",
+      "description": "Đèn lồng kim loại đặt nến.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.236,
+        "y": 0.575,
+        "z": 0.236
+      },
+      "modelUrl": "models/Lighting/outdoor_lantern_0474493f.glb",
+      "thumbnailUrl": "thumbnails/outdoor_lantern_0474493f.png",
+      "author": "J Slavinska",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/0474493f-f552-4406-8723-0929c1e4e9c8/",
+      "fileSize": 158536
+    },
+    {
+      "id": "rust_copper_lantern_010c225d",
+      "category": "Lighting",
+      "displayName": "Đèn lồng đồng cổ",
+      "description": "Đèn lồng đồng gỉ nhỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.179,
+        "y": 0.347,
+        "z": 0.155
+      },
+      "modelUrl": "models/Lighting/rust_copper_lantern_010c225d.glb",
+      "thumbnailUrl": "thumbnails/rust_copper_lantern_010c225d.png",
+      "author": "Chiashin Liu",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/010c225d-9444-4d95-9911-b4f71a1f1997/",
+      "fileSize": 697112
+    },
+    {
+      "id": "stella_garden_spot_light_f1e40154",
+      "category": "Lighting",
+      "displayName": "Đèn rọi sân vườn",
+      "description": "Đèn rọi cắm đất chiếu cây và lối đi.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.05,
+        "y": 0.299,
+        "z": 0.121
+      },
+      "modelUrl": "models/Lighting/stella_garden_spot_light_f1e40154.glb",
+      "thumbnailUrl": "thumbnails/stella_garden_spot_light_f1e40154.png",
+      "author": "maikon oribka",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/f1e40154-97e5-4b46-a0fd-6024f59814f4/",
+      "fileSize": 79952
+    },
+    {
+      "id": "street_lamp_d220335c",
+      "category": "Lighting",
+      "displayName": "Cột đèn đường",
+      "description": "Cột đèn đường mảnh, một bóng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.369,
+        "y": 4.014,
+        "z": 0.425
+      },
+      "modelUrl": "models/Lighting/street_lamp_d220335c.glb",
+      "thumbnailUrl": "thumbnails/street_lamp_d220335c.png",
+      "author": "shaghayegh hadavi",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/d220335c-c614-4f20-974b-1e304166a0b6/",
+      "fileSize": 333436
+    },
+    {
+      "id": "vintage_victorian_street_lamp_003_3ee17925",
+      "category": "Lighting",
+      "displayName": "Cột đèn kiểu Victoria",
+      "description": "Cột đèn cổ kiểu Victoria có biển chỉ đường.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "den",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.567,
+        "y": 3.572,
+        "z": 1.359
+      },
+      "modelUrl": "models/Lighting/vintage_victorian_street_lamp_003_3ee17925.glb",
+      "thumbnailUrl": "thumbnails/vintage_victorian_street_lamp_003_3ee17925.png",
+      "author": "Davide Tirindelli",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/3ee17925-ee5d-4a47-b832-28d4850cd18f/",
+      "fileSize": 242492
+    },
+    {
+      "id": "childrens_inflatable_pool_844048cf",
+      "category": "PathWater",
+      "displayName": "Bể bơi bơm hơi trẻ em",
+      "description": "Bể bơi hơi chữ nhật cho trẻ em.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "be_boi",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.229,
+        "y": 0.557,
+        "z": 4.055
+      },
+      "modelUrl": "models/PathWater/childrens_inflatable_pool_844048cf.glb",
+      "thumbnailUrl": "thumbnails/childrens_inflatable_pool_844048cf.png",
+      "author": "Mad Lobster Workshop Dolzall",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/844048cf-3d1f-4d39-afb1-89e5fa1c2bcc/",
+      "fileSize": 593920
+    },
+    {
+      "id": "cobblestone_plaza_7548e5c6",
+      "category": "PathWater",
+      "displayName": "Sân lát đá cuội",
+      "description": "Mảng sân lát đá cuội khoảng 7 x 6 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "loi_di",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 6.911,
+        "y": 0.055,
+        "z": 6.452
+      },
+      "modelUrl": "models/PathWater/cobblestone_plaza_7548e5c6.glb",
+      "thumbnailUrl": "thumbnails/cobblestone_plaza_7548e5c6.png",
+      "author": "Paweł Wałasiewicz",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7548e5c6-05f9-4516-b3ce-734e09c6dae6/",
+      "fileSize": 644880
+    },
+    {
+      "id": "fountain_concrete_c30005d4",
+      "category": "PathWater",
+      "displayName": "Đài phun nước bê tông",
+      "description": "Đài phun nước bê tông tròn trên sân lát đá.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "dai_phun_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.638,
+        "y": 2.138,
+        "z": 3.684
+      },
+      "modelUrl": "models/PathWater/fountain_concrete_c30005d4.glb",
+      "thumbnailUrl": "thumbnails/fountain_concrete_c30005d4.png",
+      "author": "Treehouse Assets",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/c30005d4-4234-40c7-b61f-d1e6d494ad05/",
+      "fileSize": 674640
+    },
+    {
+      "id": "japanese_stone_zen_garden_05_23d545f6",
+      "category": "PathWater",
+      "displayName": "Vườn đá kiểu Nhật",
+      "description": "Vườn thiền Nhật với sỏi cào, đá và cây bonsai.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "loi_di",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 6.0,
+        "y": 2.352,
+        "z": 4.0
+      },
+      "modelUrl": "models/PathWater/japanese_stone_zen_garden_05_23d545f6.glb",
+      "thumbnailUrl": "thumbnails/japanese_stone_zen_garden_05_23d545f6.png",
+      "author": "Hemase Adamik",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/23d545f6-e917-4e26-bcad-65030e329f8e/",
+      "fileSize": 6054404
+    },
+    {
+      "id": "stylized_tiered_fountain_animated_665417dc",
+      "category": "PathWater",
+      "displayName": "Đài phun nước ba tầng",
+      "description": "Đài phun nước ba tầng màu kem.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "dai_phun_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 4.663,
+        "y": 3.676,
+        "z": 4.76
+      },
+      "modelUrl": "models/PathWater/stylized_tiered_fountain_animated_665417dc.glb",
+      "thumbnailUrl": "thumbnails/stylized_tiered_fountain_animated_665417dc.png",
+      "author": "A_linea a_linea",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/665417dc-1edf-4908-9a16-5e12a06873b1/",
+      "fileSize": 2201056
+    },
+    {
+      "id": "water_well_1650aebe",
+      "category": "PathWater",
+      "displayName": "Giếng nước cổ",
+      "description": "Giếng đá có mái gỗ và tời quay.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "ho_nuoc",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.719,
+        "y": 2.635,
+        "z": 2.715
+      },
+      "modelUrl": "models/PathWater/water_well_1650aebe.glb",
+      "thumbnailUrl": "thumbnails/water_well_1650aebe.png",
+      "author": "KRM TRKGL",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/1650aebe-7926-411b-85e9-6c91258a0d1e/",
+      "fileSize": 351336
+    },
+    {
+      "id": "bamboo_vase_f31cce48",
+      "category": "Plants",
+      "displayName": "Chậu tre cảnh",
+      "description": "Tre cảnh trồng trong chậu cao.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.678,
+        "y": 1.933,
+        "z": 0.677
+      },
+      "modelUrl": "models/Plants/bamboo_vase_f31cce48.glb",
+      "thumbnailUrl": "thumbnails/bamboo_vase_f31cce48.png",
+      "author": "Lucas Paludo",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/f31cce48-9608-4f2d-bdf6-b7fded3c8f89/",
+      "fileSize": 633860
+    },
+    {
+      "id": "bush_standard_cylinder_7c5a83c8",
+      "category": "Plants",
+      "displayName": "Cây bụi tạo hình trụ",
+      "description": "Cây cảnh cắt tỉa hình trụ, thân xoắn, chậu tròn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.591,
+        "y": 1.652,
+        "z": 0.597
+      },
+      "modelUrl": "models/Plants/bush_standard_cylinder_7c5a83c8.glb",
+      "thumbnailUrl": "thumbnails/bush_standard_cylinder_7c5a83c8.png",
+      "author": "James Middleton",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7c5a83c8-6843-474e-baf7-b2ea191ae01f/",
+      "fileSize": 804872
+    },
+    {
+      "id": "decorative_urban_tree_8775e08b",
+      "category": "Plants",
+      "displayName": "Cây cảnh bồn đá",
+      "description": "Cây tán rộng trồng trong bồn đá vuông.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 5.661,
+        "y": 6.797,
+        "z": 6.716
+      },
+      "modelUrl": "models/Plants/decorative_urban_tree_8775e08b.glb",
+      "thumbnailUrl": "thumbnails/decorative_urban_tree_8775e08b.png",
+      "author": "Davide Tirindelli",
+      "license": "CC0",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/8775e08b-6ac7-4af3-86ad-9f3d56d65afd/",
+      "fileSize": 3421960
+    },
+    {
+      "id": "flowers_aster_b2_ab41c273",
+      "category": "Plants",
+      "displayName": "Bụi hoa cúc tây",
+      "description": "Bụi hoa cúc tây trắng, thấp.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.721,
+        "y": 1.338,
+        "z": 1.414
+      },
+      "modelUrl": "models/Plants/flowers_aster_b2_ab41c273.glb",
+      "thumbnailUrl": "thumbnails/flowers_aster_b2_ab41c273.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ab41c273-78e5-4437-9d52-7614b74f84b3/",
+      "fileSize": 735544
+    },
+    {
+      "id": "large_tropical_indoor_plant_with_pot_61f4b9da",
+      "category": "Plants",
+      "displayName": "Chậu cây thiên điểu lớn",
+      "description": "Cây lá lớn nhiệt đới trong chậu tròn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.185,
+        "y": 2.196,
+        "z": 1.255
+      },
+      "modelUrl": "models/Plants/large_tropical_indoor_plant_with_pot_61f4b9da.glb",
+      "thumbnailUrl": "thumbnails/large_tropical_indoor_plant_with_pot_61f4b9da.png",
+      "author": "Zulian Firmansyah",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/61f4b9da-0c31-42cf-a19d-be8aa5a55a71/",
+      "fileSize": 768396
+    },
+    {
+      "id": "maple_tree_01_6313d6dc",
+      "category": "Plants",
+      "displayName": "Cây phong",
+      "description": "Cây phong tán tròn, cao khoảng 10 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 7.094,
+        "y": 9.841,
+        "z": 7.434
+      },
+      "modelUrl": "models/Plants/maple_tree_01_6313d6dc.glb",
+      "thumbnailUrl": "thumbnails/maple_tree_01_6313d6dc.png",
+      "author": "Nobody",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6313d6dc-2a38-4514-9e77-2e125bfedeae/",
+      "fileSize": 1103228
+    },
+    {
+      "id": "outdoor_bamboo_vase_tree_fc4433c7",
+      "category": "Plants",
+      "displayName": "Bồn tre cảnh ngoài trời",
+      "description": "Hàng tre trồng trong bồn đá dài, làm vách xanh.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 2.14,
+        "y": 2.844,
+        "z": 0.592
+      },
+      "modelUrl": "models/Plants/outdoor_bamboo_vase_tree_fc4433c7.glb",
+      "thumbnailUrl": "thumbnails/outdoor_bamboo_vase_tree_fc4433c7.png",
+      "author": "Soran Mohammadi",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/fc4433c7-c52e-4033-b3ec-77c78b6d75e9/",
+      "fileSize": 2288800
+    },
+    {
+      "id": "palm_tree_large_dense_78cb3bf1",
+      "category": "Plants",
+      "displayName": "Cây dừa lớn",
+      "description": "Cây dừa thân cao khoảng 20 m, tán dày.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 9.567,
+        "y": 19.684,
+        "z": 9.858
+      },
+      "modelUrl": "models/Plants/palm_tree_large_dense_78cb3bf1.glb",
+      "thumbnailUrl": "thumbnails/palm_tree_large_dense_78cb3bf1.png",
+      "author": "Amanpreet Bajwa",
+      "license": "CC0",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/78cb3bf1-0863-4d4c-ad8a-110a5a51a674/",
+      "fileSize": 1766148
+    },
+    {
+      "id": "plant_1900ceb5",
+      "category": "Plants",
+      "displayName": "Chậu cây cao su",
+      "description": "Cây lá bóng trong chậu sứ trắng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.291,
+        "y": 0.514,
+        "z": 0.36
+      },
+      "modelUrl": "models/Plants/plant_1900ceb5.glb",
+      "thumbnailUrl": "thumbnails/plant_1900ceb5.png",
+      "author": "Arsha Flora",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/1900ceb5-9987-44d1-bb44-821a1b84b537/",
+      "fileSize": 1192612
+    },
+    {
+      "id": "plant_6ee83f29",
+      "category": "Plants",
+      "displayName": "Chậu cây trúc lá",
+      "description": "Cây lá dài mảnh trong chậu đất nung.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.324,
+        "y": 1.693,
+        "z": 1.269
+      },
+      "modelUrl": "models/Plants/plant_6ee83f29.glb",
+      "thumbnailUrl": "thumbnails/plant_6ee83f29.png",
+      "author": "Carlos Nature 3D",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/6ee83f29-7958-4932-87a2-95349d8e26ef/",
+      "fileSize": 848104
+    },
+    {
+      "id": "schefflera_arboricola_umbrella_set_99665c77",
+      "category": "Plants",
+      "displayName": "Chậu cây ngũ gia bì",
+      "description": "Cây ngũ gia bì thân xoắn trong chậu xám cao.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "chau_cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 0.943,
+        "y": 1.926,
+        "z": 1.216
+      },
+      "modelUrl": "models/Plants/schefflera_arboricola_umbrella_set_99665c77.glb",
+      "thumbnailUrl": "thumbnails/schefflera_arboricola_umbrella_set_99665c77.png",
+      "author": "Pandora Land",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/99665c77-cb5d-4bf2-af8c-b5545bb339d2/",
+      "fileSize": 925840
+    },
+    {
+      "id": "shrub_090b95d4",
+      "category": "Plants",
+      "displayName": "Bụi cây xanh thấp",
+      "description": "Bụi cây lá xanh, thấp và tròn.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.346,
+        "y": 0.736,
+        "z": 1.397
+      },
+      "modelUrl": "models/Plants/shrub_090b95d4.glb",
+      "thumbnailUrl": "thumbnails/shrub_090b95d4.png",
+      "author": "Blendkit Community",
+      "license": "CC0",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/090b95d4-e297-481c-9f6e-b6f707bcebf8/",
+      "fileSize": 479020
+    },
+    {
+      "id": "small_rose_bush_dc4aa39d",
+      "category": "Plants",
+      "displayName": "Bụi hoa hồng",
+      "description": "Bụi hồng đỏ nhỏ.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.766,
+        "y": 1.5,
+        "z": 1.811
+      },
+      "modelUrl": "models/Plants/small_rose_bush_dc4aa39d.glb",
+      "thumbnailUrl": "thumbnails/small_rose_bush_dc4aa39d.png",
+      "author": "Joyble",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/dc4aa39d-60e7-465c-8a29-de0811a5b371/",
+      "fileSize": 1740120
+    },
+    {
+      "id": "tree_cherry_c1_small_218a730e",
+      "category": "Plants",
+      "displayName": "Cây anh đào nhỏ",
+      "description": "Cây anh đào dáng thanh, cao khoảng 7 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 6.137,
+        "y": 7.248,
+        "z": 6.788
+      },
+      "modelUrl": "models/Plants/tree_cherry_c1_small_218a730e.glb",
+      "thumbnailUrl": "thumbnails/tree_cherry_c1_small_218a730e.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/218a730e-8279-494b-bdb2-3a588017f0a9/",
+      "fileSize": 507216
+    },
+    {
+      "id": "tree_fern_medium_42ff40a7",
+      "category": "Plants",
+      "displayName": "Cây dương xỉ thân gỗ",
+      "description": "Dương xỉ thân gỗ, tán lá xòe rộng.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 6.708,
+        "y": 5.757,
+        "z": 6.191
+      },
+      "modelUrl": "models/Plants/tree_fern_medium_42ff40a7.glb",
+      "thumbnailUrl": "thumbnails/tree_fern_medium_42ff40a7.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/42ff40a7-ad65-458e-a090-c9a13759608a/",
+      "fileSize": 734888
+    },
+    {
+      "id": "tropical_banana_tree_medium_93e4de5b",
+      "category": "Plants",
+      "displayName": "Cây chuối",
+      "description": "Cây chuối cỡ vừa, cao khoảng 5 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 5.294,
+        "y": 5.43,
+        "z": 6.009
+      },
+      "modelUrl": "models/Plants/tropical_banana_tree_medium_93e4de5b.glb",
+      "thumbnailUrl": "thumbnails/tropical_banana_tree_medium_93e4de5b.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/93e4de5b-78f5-4ac2-9f28-5c4ed0d8d36e/",
+      "fileSize": 656732
+    },
+    {
+      "id": "tropical_banana_tree_old_ba91e601",
+      "category": "Plants",
+      "displayName": "Cây chuối lâu năm",
+      "description": "Cây chuối lớn, nhiều tàu lá.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 7.086,
+        "y": 7.465,
+        "z": 7.063
+      },
+      "modelUrl": "models/Plants/tropical_banana_tree_old_ba91e601.glb",
+      "thumbnailUrl": "thumbnails/tropical_banana_tree_old_ba91e601.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ba91e601-ef5d-4302-98fe-bd1c24a191c9/",
+      "fileSize": 676480
+    },
+    {
+      "id": "tropical_palm_tree_medium_226ca99e",
+      "category": "Plants",
+      "displayName": "Cây cau cảnh",
+      "description": "Cây cau thân mảnh, tán lá xòe, cao khoảng 6 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 4.258,
+        "y": 6.002,
+        "z": 4.416
+      },
+      "modelUrl": "models/Plants/tropical_palm_tree_medium_226ca99e.glb",
+      "thumbnailUrl": "thumbnails/tropical_palm_tree_medium_226ca99e.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/226ca99e-63f2-4fe5-a6a6-696f0a0fa575/",
+      "fileSize": 721996
+    },
+    {
+      "id": "tropical_palm_tree_small_7d65daec",
+      "category": "Plants",
+      "displayName": "Cây cau nhỏ",
+      "description": "Cây cau nhỏ, cao khoảng 4 m.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 3.517,
+        "y": 3.788,
+        "z": 3.945
+      },
+      "modelUrl": "models/Plants/tropical_palm_tree_small_7d65daec.glb",
+      "thumbnailUrl": "thumbnails/tropical_palm_tree_small_7d65daec.png",
+      "author": "Amanpreet Bajwa",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/7d65daec-64b7-4f05-b78c-6c6e19f18d5d/",
+      "fileSize": 720172
+    },
+    {
+      "id": "wild_alpine_bush_ac430a90",
+      "category": "Plants",
+      "displayName": "Bụi cây núi",
+      "description": "Bụi cây lá kim thấp, dáng xòe.",
+      "listedPrice": 0.0,
+      "offers": [],
+      "loai": "cay",
+      "frontYawOffset": 0.0,
+      "hasDoor": false,
+      "doorOffset": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "baseSize": {
+        "x": 1.612,
+        "y": 1.225,
+        "z": 1.728
+      },
+      "modelUrl": "models/Plants/wild_alpine_bush_ac430a90.glb",
+      "thumbnailUrl": "thumbnails/wild_alpine_bush_ac430a90.png",
+      "author": "EB Adventure Photoscans",
+      "license": "Royalty-Free",
+      "sourceUrl": "https://www.blenderkit.com/asset-gallery-detail/ac430a90-25de-4dc7-9897-c6c24aadfad4/",
+      "fileSize": 478884
     }
   ]
 }

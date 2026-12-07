@@ -8,6 +8,7 @@ using UnityEngine;
 /// Builds the UI that would otherwise be created when Play starts into the open scene, so it can be seen and
 /// arranged in the editor:
 /// - the land panel (inside the Canvas child "Land Settings") and the "Thửa đất" toolbar button (UILandBoundary),
+/// - the "Xem 2D" toolbar button (PlanView),
 /// - the compass in the top-right corner (Canvas child "Compass", UICompass),
 /// - the "Thư viện mô hình" button that brings the item catalog back after it is hidden (Canvas child "Show Catalog").
 /// Parts that already exist are left alone; delete one and run the menu again to rebuild it.
@@ -58,6 +59,19 @@ public static class SuburbsimRuntimeUITool
             report.Add("- Land panel: built inside \"Land Settings\" and the \"Thửa đất\" button added to the toolbar.");
         }
 
+        // "Xem 2D" toolbar button (PlanView), right after "Thửa đất"
+        bool hadPlanButton = FindDeep(canvas.transform, "PlanViewButton") != null;
+        if (PlanView.BuildToolbarButton(canvas) == null)
+        {
+            report.Add("- 2D view button: no toolbar (\"Functions/Viewport/Content\") with a button to copy was found.");
+        }
+        else
+        {
+            report.Add(hadPlanButton
+                ? "- 2D view button: already in the toolbar (delete \"PlanViewButton\" to rebuild)."
+                : "- 2D view button: \"Xem 2D\" added to the toolbar after \"Thửa đất\".");
+        }
+
         // Compass
         UICompass compass = Object.FindAnyObjectByType<UICompass>(FindObjectsInactive.Include);
         if (compass != null && !(compass.transform is RectTransform))
@@ -106,5 +120,11 @@ public static class SuburbsimRuntimeUITool
         report.Add("");
         report.Add("Move and restyle them as you like, then save the scene (Ctrl+S). The land panel is hidden when Play starts and opens with the \"Thửa đất\" button.");
         EditorUtility.DisplayDialog("Suburbsim UI", string.Join("\n", report), "OK");
+    }
+
+    private static Transform FindDeep(Transform root, string name)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+        return null;
     }
 }

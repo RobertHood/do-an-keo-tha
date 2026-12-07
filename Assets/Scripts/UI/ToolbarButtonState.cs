@@ -17,7 +17,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(Button))]
 public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    public enum Tool { None, Resize, Rotate, Measure, Lock, Delete, Land }
+    public enum Tool { None, Resize, Rotate, Measure, Lock, Delete, Land, PlanView }
 
     [SerializeField] private Tool tool = Tool.None;
 
@@ -117,6 +117,7 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
             case Tool.Rotate: return ModelRotate.Instance != null && ModelRotate.Instance.IsRotateModeActive;
             case Tool.Measure: return ModelMeasureDistance.Instance != null && ModelMeasureDistance.Instance.IsMeasureModeActive;
             case Tool.Land: return UILandBoundary.Instance != null && UILandBoundary.Instance.IsOpen;
+            case Tool.PlanView: return PlanView.Is2D;
             default: return false;
         }
     }

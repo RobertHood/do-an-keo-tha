@@ -50,6 +50,33 @@ pieces stay the same).
 Import it into Unity as before (Tools > Suburbsim > Import Models, then Refresh Catalog for its thumbnail and
 size), run the three commands, and upload the new GLB, thumbnail and catalog.json.
 
+## Adding BlenderKit models directly (no Unity import)
+
+`blenderkit/` takes models from BlenderKit straight to GLB + catalog entry:
+
+```sh
+python blenderkit/bk_search.py work/bk                       # picks candidates, writes contact sheets to check
+"E:/Blender/blender.exe" -b --python blenderkit/bk_download.py -- work/bk/selection.json "E:/unity project/My project/ModelSources/blenderkit"
+python blenderkit/bk_convert.py "E:/Blender/blender.exe" "E:/unity project/My project/ModelSources/blenderkit" "E:/unity project/My project/ModelLibrary" work/bkconv
+```
+
+- The download runs in Blender without `--factory-startup` and uses the account logged in to the BlenderKit
+  add-on (premium plan included). The key is never printed or saved anywhere else.
+- `blenderkit/names_vi.json` holds each model's Vietnamese name, phong thủy type and description (key = first 8
+  characters of the BlenderKit asset id). Only models listed there are converted.
+- The converter reduces triangles to a budget per category, centres the model on its footprint, keeps textures at
+  1024 px (houses, paths/water) or 512 px, writes JPEG textures where no alpha is needed, and renders the thumbnail.
+  Houses get their main door from an object or material named like a door; check `frontYawOffset` of houses
+  reported with "NO DOOR FOUND".
+- Geometry-node and particle instances (scattered leaves, stones) are made real first. Materials the glTF exporter
+  can't read (node groups, Mix/Add shaders, colour tweaks between image and shader) are rebuilt as one Principled
+  BSDF with the colour image, the cut-out and the normal map; a separate opacity map is moved into the colour
+  image's alpha. Without this they export plain white.
+- Add `--redo` to `bk_convert.py` to convert every model again, or `--only <model id>` for one (otherwise
+  finished ones are skipped).
+- Results go into `blenderkit/catalog_blenderkit.json` and `ModelLibrary/catalog.json`. `write_catalog.py` also
+  merges `catalog_blenderkit.json`, so re-running the Unity route keeps these models.
+
 ## Notes
 
 - Axes: GLB from Blender + glTFast gives the same orientation as Unity's FBX import (Unity +Z = Blender -Y,

@@ -447,6 +447,9 @@ public static class NotificationTexts
     public const string ResidentialMustStayInLand = "Phần đất thổ cư phải nằm bên trong thửa đất.";
     public const string LandMustHoldResidential = "Không thể kéo góc tới đây vì phần đất thổ cư sẽ nằm ngoài thửa đất.";
 
+    public const string PlanViewOn = "Đang xem mặt bằng 2D từ trên xuống: mỗi mô hình hiện là khung chữ nhật theo diện tích chiếm đất. Cuộn chuột để phóng to/thu nhỏ, kéo chuột phải hoặc WASD để di chuyển. Bạn vẫn có thể kéo các khung để sắp xếp lại.";
+    public const string PlanViewOff = "Đã trở lại chế độ xem 3D.";
+
     public const string ModelLoading = "Đang tải mô hình \"{0}\"...";
     public const string ModelLoadFailed = "Không tải được mô hình \"{0}\". Vui lòng kiểm tra kết nối mạng và thử lại.";
     public const string ModelLibraryFailed = "Không tải được thư viện mô hình. Vui lòng tải lại trang.";
