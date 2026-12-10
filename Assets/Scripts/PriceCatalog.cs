@@ -139,6 +139,10 @@ public class PriceCatalogEntry
     [Tooltip("Real size in metres at scale 1 (width X, height Y, depth Z). Filled by Tools > Suburbsim > Refresh Catalog.")]
     public Vector3 baseSize;
 
+    [Tooltip("Height of the model's base above the ground when it is placed, in metres. Negative sinks it into the " +
+             "ground (e.g. -0.4 for a pond whose basin should be below the lawn). Users can still change it per model.")]
+    public float groundOffset;
+
     public string Id => prefab != null ? prefab.name : prefabId;
 
     public bool HasMaterials => materials != null && materials.Count > 0;

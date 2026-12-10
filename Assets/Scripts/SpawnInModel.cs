@@ -135,8 +135,9 @@ public class SpawnInModel : MonoBehaviour
         // Apply scale multiplier or target height before aligning bounds
         ApplyScale(instance, prefab);
 
-        // Ensure the model sits flush on the ground based on its bounds
-        AlignToBoundsBottom(instance, spawnPosition.y);
+        // Ensure the model sits flush on the ground based on its bounds (or sunk / raised by the catalog's rule)
+        float heightOffset = ModelTransforms.CatalogGroundOffset(prefab.name);
+        AlignToBoundsBottom(instance, spawnPosition.y + heightOffset);
 
         // Ensure the model has a collider so mouse clicks can hit and drag it
         EnsureCollider(instance);
@@ -147,6 +148,7 @@ public class SpawnInModel : MonoBehaviour
             draggable = instance.AddComponent<DraggableModel>();
         }
         draggable.prefabId = prefab.name;
+        draggable.heightOffset = heightOffset;
 
         if ((catalog == null || catalog.FindEntry(prefab.name) == null) && FindPrefab(prefab.name) == null)
         {
@@ -286,6 +288,8 @@ public class SpawnInModel : MonoBehaviour
             draggable = instance.AddComponent<DraggableModel>();
         }
         draggable.prefabId = prefabId;
+        draggable.heightOffset = ModelTransforms.CatalogGroundOffset(prefabId);
+        if (!Mathf.Approximately(draggable.heightOffset, 0f)) ModelTransforms.SetElevation(draggable, draggable.heightOffset);
     }
 
     private static string GetDisplayName(string id)
@@ -342,8 +346,8 @@ public class SpawnInModel : MonoBehaviour
         instance.transform.localRotation = data.rotation;
         instance.transform.localScale = data.scale;
 
-        // Older blueprints may hold models saved floating above the ground
-        AlignToBoundsBottom(instance, GroundSurface.HeightAt(instance.transform.position, instance.transform.position.y));
+        // Rest on the ground at the saved height (older blueprints may hold models saved floating above it)
+        AlignToBoundsBottom(instance, GroundSurface.HeightAt(instance.transform.position, instance.transform.position.y) + data.heightOffset);
 
         EnsureCollider(instance);
 
@@ -353,6 +357,8 @@ public class SpawnInModel : MonoBehaviour
         }
         draggable.prefabId = prefab.name;
         draggable.isLocked = data.isLocked;
+        draggable.heightOffset = data.heightOffset;
+        if (!string.IsNullOrEmpty(data.uid)) draggable.uid = data.uid;
         draggable.selectedStore = data.selectedStore;
         draggable.useCustomPrice = data.useCustomPrice;
         draggable.customPrice = data.customPrice;

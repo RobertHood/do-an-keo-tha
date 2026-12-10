@@ -413,7 +413,8 @@ public class ModelMovement : MonoBehaviour
         // Set desired target so the model's bottom (not its pivot) rests at ground height + lift.
         // Recomputed every frame because rotating/scaling while dragging changes the pivot-to-bottom distance.
         float pivotAboveBottom = GetPivotHeightAboveBottom(currentDraggedModel);
-        Vector3 candidatePos = new Vector3(rawGroundPos.x, baseGroundY + pivotAboveBottom + lift, rawGroundPos.z);
+        float heightOffset = dm != null ? dm.heightOffset : 0f; // Ponds sunk into the ground stay sunk
+        Vector3 candidatePos = new Vector3(rawGroundPos.x, baseGroundY + pivotAboveBottom + heightOffset + lift, rawGroundPos.z);
 
         // Scoot horizontally around other models instead of rising in Y
         targetPosition = ResolveHorizontalCollisions(candidatePos, currentDraggedModel.rotation);

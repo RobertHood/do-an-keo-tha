@@ -12,7 +12,7 @@ public class BlueprintData
 {
     public const string FormatId = "Blueprint";
     public const string FileExtension = "blueprint"; // without the dot
-    public const int CurrentVersion = 2; // 2: plot of land, model type and direction
+    public const int CurrentVersion = 3; // 2: plot of land, model type and direction. 3: model uid, heightOffset
 
     public string format = FormatId;
     public int version = CurrentVersion;
@@ -66,10 +66,12 @@ public class BlueprintData
 public class BlueprintModelData
 {
     public string prefabId;
+    public string uid;           // Stable model ID (DraggableModel.uid); empty in blueprints before version 3
     public Vector3 position;
     public Quaternion rotation;
     public Vector3 scale;
     public bool isLocked;
+    public float heightOffset;   // Base height above the ground, m (negative = sunk). Version 3+; older: catalog value
 
     // Pricing choice (see ModelEstPrice)
     public string selectedStore;

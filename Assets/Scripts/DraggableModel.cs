@@ -17,6 +17,14 @@ public class DraggableModel : MonoBehaviour
     [Tooltip("If true, this model cannot be moved.")]
     public bool isLocked = false;
 
+    [Tooltip("Stable ID saved in the blueprint, so the website / database can refer to this model across sessions. " +
+             "A new one is made for every new model.")]
+    public string uid;
+
+    [Tooltip("Height of the model's base above the ground in metres (negative = sunk into it, e.g. a pond). " +
+             "Kept when the model is dragged. New models start at their catalog Ground Offset.")]
+    public float heightOffset;
+
     [Header("Pricing")]
     [Tooltip("Store chosen in the market prices panel. Empty = cheapest offer.")]
     public string selectedStore;
@@ -145,7 +153,11 @@ public class DraggableModel : MonoBehaviour
         return true;
     }
 
-    private void Awake() => RuntimeId = nextRuntimeId++;
+    private void Awake()
+    {
+        RuntimeId = nextRuntimeId++;
+        uid = System.Guid.NewGuid().ToString("N"); // Copies of a model get their own; a loaded blueprint sets the saved one
+    }
 
     private void OnEnable() => ModelsChanged?.Invoke();
     private void OnDisable() => ModelsChanged?.Invoke();

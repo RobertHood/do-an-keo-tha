@@ -186,10 +186,12 @@ public class BlueprintSave : MonoBehaviour
             data.models.Add(new BlueprintModelData
             {
                 prefabId = draggable.prefabId,
+                uid = draggable.uid,
                 position = child.localPosition,
                 rotation = child.localRotation,
                 scale = child.localScale,
                 isLocked = draggable.isLocked,
+                heightOffset = Mathf.Round(draggable.heightOffset * 1000f) / 1000f,
                 selectedStore = draggable.selectedStore,
                 useCustomPrice = draggable.useCustomPrice,
                 customPrice = draggable.customPrice,

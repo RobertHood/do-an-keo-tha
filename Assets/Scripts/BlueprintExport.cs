@@ -260,6 +260,9 @@ public class BlueprintExport : MonoBehaviour
 
         foreach (BlueprintModelData model in data.models)
         {
+            // Blueprints before version 3 have no per-model height: use the catalog's (ponds sunk into the ground)
+            if (data.version < 3) model.heightOffset = ModelTransforms.CatalogGroundOffset(model.prefabId);
+
             spawner.SpawnFromBlueprint(model, instance =>
             {
                 if (generation != applyGeneration)

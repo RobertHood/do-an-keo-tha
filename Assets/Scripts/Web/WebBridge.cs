@@ -18,7 +18,25 @@ using UnityEngine;
 /// - SelectMaterialOffer(json)   { "id": 3, "material": "kinh-8mm", "store": "Store name" } (houses: per material)
 /// - SetMaterialCustomPrice(json) { "id": 3, "material": "kinh-8mm", "price": 650000 } (price per unit)
 /// - ClearMaterialCustomPrice(json) { "id": 3, "material": "kinh-8mm" }
-/// It also sends the page the editor state ("state") and the price panel data ("items") whenever they change.
+///
+/// Placing models from the page or the backend (e.g. a phong thủy AI). Values are described in ModelTransforms:
+/// x / z metres (+X Đông, +Z Bắc), y = height of the base above the ground (negative = sunk), rotY or huong
+/// (bearing of the model's front), scale (1 = catalog size). Every field except the model is optional.
+/// - GetModels("")               Send the "models" event now
+/// - SetModels(json)             Change many models at once. Any of:
+///                                 [ { "id": 3, "x": 4.5, "z": -2, "huong": 180 }, { "uid": "9f2c…", "y": -0.4 } ]
+///                                 { "requestId": "r1", "models": [ ... ] }
+///                                 { "3": { "x": 4.5 }, "9f2c…": { "rotY": 90 } }   (key = id or uid)
+///                               A model is found by "id" (this session) or "uid" (stable, saved in the blueprint).
+///                               "isLocked" locks / unlocks it. Locked models and houses leaving the thổ cư are refused.
+/// - SpawnModels(json)           Add catalog models: [ { "prefabId": "pool_5d205cc7", "ref": "p1", "x": 3, "z": 8 } ]
+///                               (y defaults to the catalog's groundOffset, e.g. a pond sunk into the ground)
+/// - RemoveModels(json)          [ 3, "9f2c…" ] or { "ids": [ ... ] } (locked models are refused)
+/// The last three answer with a "result" event: { command, requestId, ok, results: [ { key, id, uid, ok, error } ] }
+/// (key = the "ref", the object key or the list index; error = ModelTransforms error code).
+///
+/// It also sends the page the editor state ("state"), the price panel data ("items") and where the models are
+/// ("models", after a drag / rotate / resize ends) whenever they change.
 /// Created automatically after the first scene loads; no scene setup needed.
 /// </summary>
 [AddComponentMenu("Blueprint/Web Bridge")]
@@ -39,6 +57,34 @@ public class WebBridge : MonoBehaviour
     private bool itemsDirty = true;
     private Transform lastSelected;
     private ModelEstPrice subscribedPrices;
+    private bool modelsDirty = true;
+    private int lastModelsHash;
+    private float nextModelsCheck;
+
+    [Serializable]
+    private class ModelsState
+    {
+        public ModelTransforms.State[] models;
+    }
+
+    [Serializable]
+    private class CommandResult
+    {
+        public string command;
+        public string requestId;
+        public bool ok;
+        public ResultItem[] results;
+    }
+
+    [Serializable]
+    private class ResultItem
+    {
+        public string key;
+        public int id;
+        public string uid;
+        public bool ok;
+        public string error;
+    }
 
     [Serializable]
     private class LoadResult
@@ -187,6 +233,7 @@ public class WebBridge : MonoBehaviour
         SubscribeToPrices();
         SendStateIfChanged();
         SendItemsIfChanged();
+        SendModelsIfChanged();
     }
 
     /// <summary>
@@ -310,6 +357,286 @@ public class WebBridge : MonoBehaviour
         ModelEstPrice.Instance.ClearMaterialCustomPrice(FindModel(command.id), command.material);
     }
 
+    // ------------------------------------------------------------------ placing models
+
+    public void GetModels(string unused)
+    {
+        modelsDirty = true;
+        SendModels();
+    }
+
+    public void SetModels(string json)
+    {
+        List<KeyValuePair<string, Dictionary<string, object>>> entries = Entries(JsonReader.Parse(json), out string requestId, out bool valid);
+        List<ResultItem> results = new List<ResultItem>();
+        foreach (KeyValuePair<string, Dictionary<string, object>> entry in entries)
+        {
+            DraggableModel model = Resolve(entry.Key, entry.Value);
+            string error = ModelTransforms.Apply(model, ReadChange(entry.Value));
+            results.Add(Result(entry.Key, model, error));
+        }
+        SendResult("SetModels", requestId, valid, results);
+        modelsDirty = true;
+        itemsDirty = true;
+    }
+
+    public void SpawnModels(string json)
+    {
+        List<KeyValuePair<string, Dictionary<string, object>>> entries = Entries(JsonReader.Parse(json), out string requestId, out bool valid);
+        SpawnInModel spawner = FindAnyObjectByType<SpawnInModel>();
+        ResultItem[] results = new ResultItem[entries.Count];
+        int remaining = entries.Count;
+
+        void Done(int index, ResultItem item)
+        {
+            results[index] = item;
+            if (--remaining > 0) return;
+            SendResult("SpawnModels", requestId, valid, new List<ResultItem>(results));
+            modelsDirty = true;
+        }
+
+        if (remaining == 0 || spawner == null)
+        {
+            SendResult("SpawnModels", requestId, valid && spawner != null, new List<ResultItem>());
+            return;
+        }
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            int index = i;
+            string key = entries[i].Key;
+            Dictionary<string, object> o = entries[i].Value;
+            string prefabId = JsonReader.Text(o, "prefabId");
+            if (string.IsNullOrEmpty(prefabId))
+            {
+                Done(index, Result(key, null, ModelTransforms.ErrorUnknownModel));
+                continue;
+            }
+
+            ModelTransforms.Change change = ReadChange(o);
+            BlueprintModelData data = new BlueprintModelData
+            {
+                prefabId = prefabId,
+                position = new Vector3(change.x ?? 0f, 0f, change.z ?? 0f),
+                rotation = Quaternion.identity,
+                scale = Vector3.one,
+                heightOffset = change.y ?? ModelTransforms.CatalogGroundOffset(prefabId)
+            };
+            change.x = null;
+            change.z = null;
+            change.y = data.heightOffset;
+            bool locked = change.isLocked == true;
+            change.isLocked = null;
+
+            spawner.SpawnFromBlueprint(data, instance =>
+            {
+                DraggableModel model = instance != null ? instance.GetComponent<DraggableModel>() : null;
+                if (model == null)
+                {
+                    Done(index, Result(key, null, ModelTransforms.ErrorUnknownModel));
+                    return;
+                }
+                string error = ModelTransforms.Apply(model, change);
+                if (error != null)
+                {
+                    Destroy(instance);
+                    Done(index, Result(key, null, error));
+                    return;
+                }
+                if (locked) ModelLock.SetLocked(model, true);
+                Done(index, Result(key, model, null));
+            });
+        }
+    }
+
+    public void RemoveModels(string json)
+    {
+        List<KeyValuePair<string, Dictionary<string, object>>> entries = Entries(JsonReader.Parse(json), out string requestId, out bool valid);
+        List<ResultItem> results = new List<ResultItem>();
+        Transform selected = ModelMovement.Instance != null ? ModelMovement.Instance.SelectedModel : null;
+        foreach (KeyValuePair<string, Dictionary<string, object>> entry in entries)
+        {
+            DraggableModel model = Resolve(entry.Key, entry.Value);
+            string error = model == null ? ModelTransforms.ErrorNotFound : model.isLocked ? ModelTransforms.ErrorLocked : null;
+            results.Add(Result(entry.Key, model, error));
+            if (error != null) continue;
+
+            if (selected == model.transform)
+            {
+                if (ModelRotate.Instance != null)
+                {
+                    ModelRotate.Instance.EnableRotateMode(false);
+                    ModelRotate.Instance.SetTarget(null);
+                }
+                ModelMovement.Instance.DeselectModel();
+            }
+            model.gameObject.SetActive(false); // Gone from lists straight away (Destroy waits for the frame end)
+            Destroy(model.gameObject);
+        }
+        SendResult("RemoveModels", requestId, valid, results);
+        modelsDirty = true;
+    }
+
+    /// <summary>
+    /// The commands' entries as (key, object): a list (key = "ref" or index), { "models" / "ids": list } or an object
+    /// of objects (key = the property name). Bare numbers / strings in a list mean an id / uid.
+    /// </summary>
+    private static List<KeyValuePair<string, Dictionary<string, object>>> Entries(object root, out string requestId, out bool valid)
+    {
+        List<KeyValuePair<string, Dictionary<string, object>>> list = new List<KeyValuePair<string, Dictionary<string, object>>>();
+        requestId = null;
+        valid = root != null;
+
+        if (root is Dictionary<string, object> top)
+        {
+            requestId = JsonReader.Text(top, "requestId");
+            if (top.TryGetValue("models", out object inner) || top.TryGetValue("ids", out inner))
+            {
+                root = inner;
+            }
+            else
+            {
+                foreach (KeyValuePair<string, object> kv in top)
+                {
+                    if (kv.Value is Dictionary<string, object> o)
+                    {
+                        list.Add(new KeyValuePair<string, Dictionary<string, object>>(kv.Key, WithKeyIdentity(kv.Key, o)));
+                    }
+                }
+                return list;
+            }
+        }
+
+        if (root is List<object> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                Dictionary<string, object> o = items[i] as Dictionary<string, object>;
+                if (o == null && items[i] is double d) o = new Dictionary<string, object> { { "id", d } };
+                if (o == null && items[i] is string s) o = new Dictionary<string, object> { { "uid", s } };
+                if (o == null) continue;
+                list.Add(new KeyValuePair<string, Dictionary<string, object>>(JsonReader.Text(o, "ref") ?? i.ToString(), o));
+            }
+        }
+        else if (!(root is Dictionary<string, object>))
+        {
+            valid = false;
+        }
+        return list;
+    }
+
+    /// <summary>
+    /// { "3": {...} } / { "9f2c…": {...} }: the key names the model when the object doesn't (for SpawnModels it is the ref).
+    /// </summary>
+    private static Dictionary<string, object> WithKeyIdentity(string key, Dictionary<string, object> o)
+    {
+        if (o.ContainsKey("id") || o.ContainsKey("uid") || o.ContainsKey("prefabId")) return o;
+        Dictionary<string, object> copy = new Dictionary<string, object>(o);
+        if (int.TryParse(key, out int id)) copy["id"] = (double)id;
+        else copy["uid"] = key;
+        return copy;
+    }
+
+    private static DraggableModel Resolve(string key, Dictionary<string, object> o)
+    {
+        string uid = JsonReader.Text(o, "uid");
+        bool hasId = JsonReader.TryGetNumber(o, "id", out float id);
+        if (!hasId && string.IsNullOrEmpty(uid)) return null;
+        return ModelTransforms.Find(hasId ? Mathf.RoundToInt(id) : 0, uid);
+    }
+
+    /// <summary>
+    /// Transform fields of a command entry; also reads a nested "position": { x, y, z }.
+    /// </summary>
+    private static ModelTransforms.Change ReadChange(Dictionary<string, object> o)
+    {
+        Dictionary<string, object> position = o.TryGetValue("position", out object p) ? p as Dictionary<string, object> : null;
+        return new ModelTransforms.Change
+        {
+            x = JsonReader.Number(o, "x") ?? JsonReader.Number(position, "x"),
+            y = JsonReader.Number(o, "y") ?? JsonReader.Number(position, "y"),
+            z = JsonReader.Number(o, "z") ?? JsonReader.Number(position, "z"),
+            rotY = JsonReader.Number(o, "rotY", "rotation"),
+            huong = JsonReader.Number(o, "huong"),
+            scale = JsonReader.Number(o, "scale"),
+            isLocked = JsonReader.Bool(o, "isLocked") ?? JsonReader.Bool(o, "locked")
+        };
+    }
+
+    private static ResultItem Result(string key, DraggableModel model, string error)
+    {
+        return new ResultItem
+        {
+            key = key,
+            id = model != null ? model.RuntimeId : 0,
+            uid = model != null ? model.uid : null,
+            ok = error == null,
+            error = error
+        };
+    }
+
+    private static void SendResult(string command, string requestId, bool valid, List<ResultItem> results)
+    {
+        if (!valid) Debug.LogWarning($"[WebBridge] {command}: invalid JSON.");
+        CommandResult result = new CommandResult
+        {
+            command = command,
+            requestId = requestId,
+            ok = valid && results.TrueForAll(r => r.ok),
+            results = results.ToArray()
+        };
+        HostBridge.Send(HostBridge.EventResult, JsonUtility.ToJson(result));
+    }
+
+    /// <summary>
+    /// Sends "models" when a model was added, removed, moved, turned, resized or (un)locked, once the user lets go.
+    /// </summary>
+    private void SendModelsIfChanged()
+    {
+        if (!HostBridge.IsAttached) return;
+        if (!modelsDirty && Time.unscaledTime < nextModelsCheck) return;
+        nextModelsCheck = Time.unscaledTime + 0.25f;
+
+        bool busy = (ModelMovement.Instance != null && ModelMovement.Instance.IsDragging) ||
+                    (ModelRotate.Instance != null && ModelRotate.Instance.IsDraggingRing) ||
+                    (ModelResize.Instance != null && ModelResize.Instance.IsDraggingHandle) ||
+                    (BlueprintExport.Instance != null && BlueprintExport.Instance.IsApplying);
+        if (busy) return;
+
+        int hash = ModelsHash();
+        if (!modelsDirty && hash == lastModelsHash) return;
+        SendModels();
+    }
+
+    private void SendModels()
+    {
+        List<DraggableModel> all = ModelTransforms.All();
+        ModelsState state = new ModelsState { models = new ModelTransforms.State[all.Count] };
+        for (int i = 0; i < all.Count; i++) state.models[i] = ModelTransforms.Read(all[i]);
+
+        modelsDirty = false;
+        lastModelsHash = ModelsHash();
+        HostBridge.Send(HostBridge.EventModels, JsonUtility.ToJson(state));
+    }
+
+    private static int ModelsHash()
+    {
+        unchecked
+        {
+            int hash = 17;
+            foreach (DraggableModel model in ModelTransforms.All())
+            {
+                Transform t = model.transform;
+                hash = hash * 31 + model.RuntimeId;
+                hash = hash * 31 + t.localPosition.GetHashCode();
+                hash = hash * 31 + t.localRotation.GetHashCode();
+                hash = hash * 31 + t.localScale.GetHashCode();
+                hash = hash * 31 + (model.isLocked ? 1 : 0);
+            }
+            return hash;
+        }
+    }
+
     private void SubscribeToPrices()
     {
         ModelEstPrice prices = ModelEstPrice.Instance;
@@ -323,7 +650,11 @@ public class WebBridge : MonoBehaviour
 
     private void MarkItemsDirty() => itemsDirty = true;
 
-    private void OnLockChanged(DraggableModel model) => itemsDirty = true;
+    private void OnLockChanged(DraggableModel model)
+    {
+        itemsDirty = true;
+        modelsDirty = true;
+    }
 
     private void SendStateIfChanged()
     {

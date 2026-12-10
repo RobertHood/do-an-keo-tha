@@ -16,6 +16,8 @@ public static class HostBridge
     public const string EventSave = "save";       // Save requested. payload: blueprint JSON. Host must answer WebBridge.OnHostSaveResult
     public const string EventState = "state";     // Editor state changed. payload: { blueprintName, itemCount, totalPrice, isSaving }
     public const string EventItems = "items";     // Placed items, prices, locks or selection changed. payload: { selectedId, totalPrice, items[] }
+    public const string EventModels = "models";   // Where every placed model is (after a move ends, or GetModels). payload: { models[] }
+    public const string EventResult = "result";   // Answer to SetModels / SpawnModels / RemoveModels. payload: { command, requestId, ok, results[] }
 
 #if UNITY_WEBGL && !UNITY_EDITOR
     [DllImport("__Internal")] private static extern int SuburbsimHostIsAttached();

@@ -56,6 +56,7 @@ public class ModelLibrary : MonoBehaviour
         public bool hasDoor;
         public Vector3 doorOffset;
         public Vector3 baseSize;
+        public float groundOffset;
         public string modelUrl;
         public string thumbnailUrl;
     }
@@ -240,6 +241,7 @@ public class ModelLibrary : MonoBehaviour
                 hasDoor = m.hasDoor,
                 doorOffset = m.doorOffset,
                 baseSize = m.baseSize,
+                groundOffset = m.groundOffset,
             };
             catalog.entries.Add(entry);
 
