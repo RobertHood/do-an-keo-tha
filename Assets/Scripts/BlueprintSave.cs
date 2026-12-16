@@ -116,7 +116,7 @@ public class BlueprintSave : MonoBehaviour
     }
 
     /// <summary>
-    /// Renames the blueprint in use. Takes effect on the next Save() / Export().
+    /// Renames the blueprint in use. Takes effect on the next Save().
     /// (Can be connected to an InputField's On End Edit as a dynamic string.)
     /// </summary>
     public void SetBlueprintName(string blueprintName)

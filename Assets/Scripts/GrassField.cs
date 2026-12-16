@@ -110,16 +110,15 @@ public class GrassField : MonoBehaviour
 
     private void Start()
     {
-        Renderer ground = FindGround();
+        bool hasGround = FindGround(out groundY, out Texture groundTexture);
         Shader shader = Resources.Load<Shader>("SuburbsimGrass");
-        if (ground == null || shader == null || !shader.isSupported)
+        if (!hasGround || shader == null || !shader.isSupported)
         {
             Debug.LogWarning("[GrassField] No ground plane or grass shader: grass is off.");
             enabled = false;
             return;
         }
 
-        groundY = ground.bounds.max.y;
         material = new Material(shader) { name = "Grass (runtime)", enableInstancing = false };
         material.SetColor("_BaseColor", rootColor);
         material.SetColor("_TipColor", tipColor);
@@ -128,9 +127,6 @@ public class GrassField : MonoBehaviour
         material.SetFloat("_FadeStart", Mathf.Max(0f, radius - fadeWidth));
         material.SetFloat("_DetailEnd", detailRadius);
         material.SetFloat("_DetailStart", Mathf.Max(0f, detailRadius - fadeWidth * 0.6f));
-        Texture groundTexture = ground.sharedMaterial != null && ground.sharedMaterial.HasProperty("_BaseMap")
-            ? ground.sharedMaterial.GetTexture("_BaseMap")
-            : ground.sharedMaterial != null ? ground.sharedMaterial.mainTexture : null;
         if (groundTexture != null) material.SetTexture("_GroundMap", groundTexture);
         else material.SetFloat("_GroundBlend", 0f);
 
@@ -150,7 +146,8 @@ public class GrassField : MonoBehaviour
         UnityEngine.Camera cam = UnityEngine.Camera.main;
         if (cam == null || material == null) return;
 
-        bool tooHigh = cam.transform.position.y - groundY > maxCameraHeight || PlanView.Is2D; // No grass in the 2D plan
+        // No grass in the 2D plan or the grid mode
+        bool tooHigh = cam.transform.position.y - groundY > maxCameraHeight || PlanView.Is2D || ViewportEnvironmentMode.IsGridMode;
         if (tooHigh != hidden)
         {
             hidden = tooHigh;
@@ -486,12 +483,34 @@ public class GrassField : MonoBehaviour
                                  entry.category == ModelCategory.Pond);
     }
 
-    private static Renderer FindGround()
+    /// <summary>
+    /// Height of the flat ground and its main texture (tints the blades): the ground terrain if there is one (its
+    /// first layer, the lawn), else the ground plane.
+    /// </summary>
+    private static bool FindGround(out float y, out Texture texture)
     {
-        foreach (Collider col in FindObjectsByType<Collider>(FindObjectsInactive.Exclude))
+        y = 0f;
+        texture = null;
+        Collider[] colliders = FindObjectsByType<Collider>(FindObjectsInactive.Exclude);
+        foreach (Collider col in colliders)
         {
-            if (GroundSurface.IsGround(col) && col.TryGetComponent(out Renderer r)) return r;
+            if (!col.enabled || !(col is TerrainCollider) || !GroundSurface.IsGround(col)) continue;
+            if (!col.TryGetComponent(out Terrain terrain) || terrain.terrainData == null) continue;
+
+            y = terrain.transform.position.y; // Flat terrain
+            TerrainLayer[] layers = terrain.terrainData.terrainLayers;
+            texture = layers.Length > 0 && layers[0] != null ? layers[0].diffuseTexture : null;
+            return true;
         }
-        return null;
+        foreach (Collider col in colliders)
+        {
+            if (!col.enabled || !GroundSurface.IsGround(col) || !col.TryGetComponent(out Renderer r)) continue;
+
+            y = r.bounds.max.y;
+            Material m = r.sharedMaterial;
+            texture = m != null && m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m != null ? m.mainTexture : null;
+            return true;
+        }
+        return false;
     }
 }

@@ -1,174 +1,176 @@
--- Visual Paradigm import version (Tools > DB > Reverse DDL, PostgreSQL)
--- JSON columns are declared as text here; change them to jsonb in the diagram after import.
-
 CREATE TABLE users (
-  id uuid NOT NULL,
-  email varchar(255) NOT NULL,
-  password varchar(255) NOT NULL,
-  full_name varchar(150) NOT NULL,
-  phone_number varchar(20),
-  avatar_url varchar(500),
-  role varchar(20) NOT NULL,
-  is_active bool NOT NULL,
-  otp_code varchar(6),
-  otp_expires_at timestamp,
-  hashed_refresh_token varchar(255),
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
+  id                    UUID          NOT NULL,
+  email                 VARCHAR(255)  NOT NULL,
+  password              VARCHAR(255)  NOT NULL,
+  full_name             VARCHAR(150)  NOT NULL,
+  phone_number          VARCHAR(20),
+  avatar_url            VARCHAR(500),
+  role                  VARCHAR(20)   NOT NULL DEFAULT 'HOMEOWNER',
+  is_active             BOOLEAN       NOT NULL DEFAULT FALSE,
+  otp_code              VARCHAR(6),
+  otp_expires_at        TIMESTAMP,
+  hashed_refresh_token  VARCHAR(255),
+  created_at            TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at            TIMESTAMP     NOT NULL,
   PRIMARY KEY (id),
-  UNIQUE (email)
-);
-
-CREATE TABLE feng_shui_profiles (
-  id uuid NOT NULL,
-  user_id uuid NOT NULL,
-  birth_date date NOT NULL,
-  gender varchar(10) NOT NULL,
-  lunar_year int4 NOT NULL,
-  can_chi varchar(30) NOT NULL,
-  destiny_palace varchar(50) NOT NULL,
-  fate_group varchar(20) NOT NULL,
-  directions_json text NOT NULL,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
-  PRIMARY KEY (id),
-  UNIQUE (user_id),
-  FOREIGN KEY (user_id) REFERENCES users (id)
+  UNIQUE (email),
+  CHECK (role IN ('HOMEOWNER', 'ARCHITECT', 'CONTRACTOR', 'ADMIN'))
 );
 
 CREATE TABLE design_templates (
-  id uuid NOT NULL,
-  name varchar(200) NOT NULL,
-  style varchar(100) NOT NULL,
-  suggested_plot_area float8 NOT NULL,
-  preview_image_url varchar(500) NOT NULL,
-  scene_config_json text NOT NULL,
-  is_published bool NOT NULL,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
+  id                   UUID              NOT NULL,
+  name                 VARCHAR(200)      NOT NULL,
+  style                VARCHAR(100)      NOT NULL,
+  suggested_plot_area  DOUBLE PRECISION  NOT NULL,
+  estimated_budget     VARCHAR(100),
+  description          TEXT,
+  preview_image_url    VARCHAR(500)      NOT NULL,
+  scene_config_json    JSONB             NOT NULL,
+  is_published         BOOLEAN           NOT NULL DEFAULT TRUE,
+  created_at           TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           TIMESTAMP         NOT NULL,
   PRIMARY KEY (id)
-);
-
-CREATE TABLE projects (
-  id uuid NOT NULL,
-  user_id uuid NOT NULL,
-  template_id uuid,
-  name varchar(200) NOT NULL,
-  location varchar(255) NOT NULL,
-  description text,
-  thumbnail_url varchar(500),
-  target_budget numeric(14, 2),
-  init_type varchar(30) NOT NULL,
-  plot_area float8,
-  frontage float8,
-  orientation_degree float8,
-  style_preference varchar(50),
-  plot_polygon text,
-  scene_json text,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
-  deleted_at timestamp,
-  PRIMARY KEY (id),
-  FOREIGN KEY (user_id) REFERENCES users (id),
-  FOREIGN KEY (template_id) REFERENCES design_templates (id)
 );
 
 CREATE TABLE materials (
-  id uuid NOT NULL,
-  name varchar(200) NOT NULL,
-  category varchar(100) NOT NULL,
-  applied_zone varchar(150) NOT NULL,
-  unit varchar(20) NOT NULL,
-  min_unit_price numeric(12, 2) NOT NULL,
-  max_unit_price numeric(12, 2) NOT NULL,
-  texture_url varchar(500) NOT NULL,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
-  PRIMARY KEY (id)
-);
-
-CREATE TABLE assets (
-  id uuid NOT NULL,
-  code varchar(100) NOT NULL,
-  name varchar(200) NOT NULL,
-  category varchar(100) NOT NULL,
-  description text,
-  loai varchar(20) NOT NULL,
-  listed_price numeric(14, 2) NOT NULL,
-  base_width float8 NOT NULL,
-  base_height float8 NOT NULL,
-  base_depth float8 NOT NULL,
-  front_yaw_offset float8 NOT NULL,
-  has_door bool NOT NULL,
-  door_offset text,
-  model_url varchar(500) NOT NULL,
-  thumbnail_url varchar(500) NOT NULL,
-  file_size int4 NOT NULL,
-  author varchar(150),
-  license varchar(150),
-  is_published bool NOT NULL,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
+  id            UUID          NOT NULL,
+  code          VARCHAR(50),
+  name          VARCHAR(200)  NOT NULL,
+  category      VARCHAR(100)  NOT NULL,
+  applied_zone  VARCHAR(150)  NOT NULL,
+  unit          VARCHAR(20)   NOT NULL,
+  offers_json   JSONB         NOT NULL DEFAULT '[]',
+  texture_url   VARCHAR(500)  NOT NULL DEFAULT '',
+  created_at    TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    TIMESTAMP     NOT NULL,
   PRIMARY KEY (id),
   UNIQUE (code)
 );
 
-CREATE TABLE asset_materials (
-  id uuid NOT NULL,
-  asset_id uuid NOT NULL,
-  material_id uuid NOT NULL,
-  quantity float8 NOT NULL,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
+CREATE TABLE assets (
+  id                UUID              NOT NULL,
+  code              VARCHAR(100)      NOT NULL,
+  name              VARCHAR(200)      NOT NULL,
+  category          VARCHAR(100)      NOT NULL,
+  description       TEXT,
+  loai              VARCHAR(20)       NOT NULL,
+  listed_price      DECIMAL(14, 2)    NOT NULL DEFAULT 0,
+  base_width        DOUBLE PRECISION  NOT NULL,
+  base_height       DOUBLE PRECISION  NOT NULL,
+  base_depth        DOUBLE PRECISION  NOT NULL,
+  front_yaw_offset  DOUBLE PRECISION  NOT NULL DEFAULT 0,
+  has_door          BOOLEAN           NOT NULL DEFAULT FALSE,
+  door_offset       JSONB,
+  model_url         VARCHAR(500)      NOT NULL,
+  thumbnail_url     VARCHAR(500)      NOT NULL,
+  file_size         INTEGER           NOT NULL,
+  author            VARCHAR(150),
+  license           VARCHAR(150),
+  is_published      BOOLEAN           NOT NULL DEFAULT TRUE,
+  created_at        TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        TIMESTAMP         NOT NULL,
   PRIMARY KEY (id),
-  UNIQUE (asset_id, material_id),
-  FOREIGN KEY (asset_id) REFERENCES assets (id),
-  FOREIGN KEY (material_id) REFERENCES materials (id)
+  UNIQUE (code)
+);
+
+CREATE TABLE projects (
+  id                  UUID              NOT NULL,
+  user_id             UUID              NOT NULL,
+  template_id         UUID,
+  name                VARCHAR(200)      NOT NULL,
+  location            VARCHAR(255)      NOT NULL,
+  description         TEXT,
+  thumbnail_url       VARCHAR(500),
+  target_budget       DECIMAL(14, 2),
+  init_type           VARCHAR(30)       NOT NULL,
+  plot_area           DOUBLE PRECISION,
+  frontage            DOUBLE PRECISION,
+  orientation_degree  DOUBLE PRECISION,
+  style_preference    VARCHAR(100),
+  plot_polygon        JSONB,
+  scene_json          JSONB,
+  created_at          TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at          TIMESTAMP         NOT NULL,
+  deleted_at          TIMESTAMP,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE asset_materials (
+  id           UUID              NOT NULL,
+  asset_id     UUID              NOT NULL,
+  material_id  UUID              NOT NULL,
+  quantity     DOUBLE PRECISION  NOT NULL,
+  created_at   TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMP         NOT NULL,
+  PRIMARY KEY (id),
+  UNIQUE (asset_id, material_id)
 );
 
 CREATE TABLE project_assets (
-  id uuid NOT NULL,
-  project_id uuid NOT NULL,
-  asset_id uuid NOT NULL,
-  position text NOT NULL,
-  rotation text NOT NULL,
-  scale text NOT NULL,
-  is_locked bool NOT NULL,
-  facing_degree float8,
-  inside_plot bool NOT NULL,
-  selected_store varchar(150),
-  use_custom_price bool NOT NULL,
-  custom_price numeric(14, 2),
-  material_choices_json text,
-  created_at timestamp NOT NULL,
-  updated_at timestamp NOT NULL,
+  id                     UUID              NOT NULL,
+  project_id             UUID              NOT NULL,
+  asset_id               UUID              NOT NULL,
+  position               JSONB             NOT NULL,
+  rotation               JSONB             NOT NULL,
+  scale                  JSONB             NOT NULL,
+  is_locked              BOOLEAN           NOT NULL DEFAULT FALSE,
+  facing_degree          DOUBLE PRECISION,
+  inside_plot            BOOLEAN           NOT NULL DEFAULT FALSE,
+  selected_store         VARCHAR(150),
+  use_custom_price       BOOLEAN           NOT NULL DEFAULT FALSE,
+  custom_price           DECIMAL(14, 2),
+  material_choices_json  JSONB,
+  created_at             TIMESTAMP         NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             TIMESTAMP         NOT NULL,
+  PRIMARY KEY (id)
+);
+
+CREATE TABLE feng_shui_profiles (
+  id               UUID         NOT NULL,
+  user_id          UUID         NOT NULL,
+  birth_date       DATE         NOT NULL,
+  gender           VARCHAR(10)  NOT NULL,
+  lunar_year       INTEGER      NOT NULL,
+  can_chi          VARCHAR(30)  NOT NULL,
+  destiny_palace   VARCHAR(50)  NOT NULL,
+  fate_group       VARCHAR(20)  NOT NULL,
+  directions_json  JSONB        NOT NULL,
+  created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       TIMESTAMP    NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (project_id) REFERENCES projects (id),
-  FOREIGN KEY (asset_id) REFERENCES assets (id)
+  UNIQUE (user_id)
 );
 
 CREATE TABLE feng_shui_audits (
-  id uuid NOT NULL,
-  project_id uuid NOT NULL,
-  hash_bo_cuc varchar(32) NOT NULL,
-  score int4 NOT NULL,
-  result_json text NOT NULL,
-  layout_json text NOT NULL,
-  created_at timestamp NOT NULL,
-  PRIMARY KEY (id),
-  FOREIGN KEY (project_id) REFERENCES projects (id)
+  id           UUID         NOT NULL,
+  project_id   UUID         NOT NULL,
+  hash_bo_cuc  VARCHAR(32)  NOT NULL,
+  score        INTEGER      NOT NULL,
+  result_json  JSONB        NOT NULL,
+  layout_json  JSONB        NOT NULL,
+  created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
 );
 
 CREATE TABLE feng_shui_chat_histories (
-  id uuid NOT NULL,
-  project_id uuid NOT NULL,
-  question text NOT NULL,
-  answer text NOT NULL,
-  hash_bo_cuc varchar(32) NOT NULL,
-  citations_json text NOT NULL,
-  suggestions_json text,
-  model varchar(100) NOT NULL,
-  created_at timestamp NOT NULL,
-  PRIMARY KEY (id),
-  FOREIGN KEY (project_id) REFERENCES projects (id)
+  id                UUID          NOT NULL,
+  project_id        UUID          NOT NULL,
+  question          TEXT          NOT NULL,
+  answer            TEXT          NOT NULL,
+  hash_bo_cuc       VARCHAR(32)   NOT NULL,
+  citations_json    JSONB         NOT NULL,
+  suggestions_json  JSONB,
+  model             VARCHAR(100)  NOT NULL,
+  created_at        TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id)
 );
+
+ALTER TABLE projects                 ADD FOREIGN KEY (user_id)     REFERENCES users (id)            ON DELETE CASCADE;
+ALTER TABLE projects                 ADD FOREIGN KEY (template_id) REFERENCES design_templates (id) ON DELETE SET NULL;
+ALTER TABLE asset_materials          ADD FOREIGN KEY (asset_id)    REFERENCES assets (id)           ON DELETE CASCADE;
+ALTER TABLE asset_materials          ADD FOREIGN KEY (material_id) REFERENCES materials (id)        ON DELETE RESTRICT;
+ALTER TABLE project_assets           ADD FOREIGN KEY (project_id)  REFERENCES projects (id)         ON DELETE CASCADE;
+ALTER TABLE project_assets           ADD FOREIGN KEY (asset_id)    REFERENCES assets (id)           ON DELETE RESTRICT;
+ALTER TABLE feng_shui_profiles       ADD FOREIGN KEY (user_id)     REFERENCES users (id)            ON DELETE CASCADE;
+ALTER TABLE feng_shui_audits         ADD FOREIGN KEY (project_id)  REFERENCES projects (id)         ON DELETE CASCADE;
+ALTER TABLE feng_shui_chat_histories ADD FOREIGN KEY (project_id)  REFERENCES projects (id)         ON DELETE CASCADE;

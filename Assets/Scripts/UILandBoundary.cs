@@ -318,7 +318,7 @@ public class UILandBoundary : MonoBehaviour
     }
 
     /// <summary>
-    /// Clones a toolbar button into a "Thửa đất" button at the start of the toolbar and widens the toolbar to fit.
+    /// Clones a toolbar button into a "Thửa đất" button at the start of the toolbar and lays the toolbar out again.
     /// Returns the existing one if the toolbar already has it.
     /// </summary>
     private static Button AddToolbarButton(Canvas target)
@@ -353,23 +353,7 @@ public class UILandBoundary : MonoBehaviour
 
         clone.GetComponent<ToolbarButtonState>().Configure(ToolbarButtonState.Tool.Land, false, false, clone.GetComponent<Image>(), icon, label);
 
-        // Divider after it, like the other button groups
-        HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-        float spacing = layout != null ? layout.spacing : 4f;
-        float added = ((RectTransform)clone.transform).sizeDelta.x + spacing;
-        Transform divider = null;
-        foreach (Transform child in row) if (child.name == "_Divider") { divider = child; break; }
-        if (divider != null)
-        {
-            Transform newDivider = Instantiate(divider.gameObject, row).transform;
-            newDivider.name = "_Divider";
-            newDivider.SetSiblingIndex(1);
-            added += ((RectTransform)newDivider).sizeDelta.x + spacing;
-        }
-
-        toolbar.sizeDelta += new Vector2(added, 0f);
-        RectTransform shadow = FindChild(target.transform, "_Functions Shadow");
-        if (shadow != null) shadow.sizeDelta += new Vector2(added, 0f);
+        UIToolbar.Layout(toolbar); // Divider after it, card and shadow sized to fit
         return button;
     }
 

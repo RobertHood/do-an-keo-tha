@@ -417,11 +417,6 @@ public static class NotificationTexts
     public const string Saved = "Đã lưu bản thiết kế.";
     public const string SaveFailed = "Lưu bản thiết kế thất bại. Vui lòng thử lại.";
     public const string NothingToSave = "Không lưu được: không tìm thấy khu vực chứa mô hình.";
-    public const string Exported = "Đã tải bản thiết kế xuống máy.";
-    public const string ExportFailed = "Xuất bản thiết kế thất bại.";
-    public const string Imported = "Đã mở bản thiết kế \"{0}\".";
-    public const string ImportInvalid = "Tệp đã chọn không phải bản thiết kế hợp lệ.";
-    public const string ImportNotFound = "Không tìm thấy tệp bản thiết kế nào trong Downloads hoặc Documents/Blueprints.";
 
     public const string LandOutside = "Bạn đang đặt \"{0}\" ra ngoài phần đất được phân bổ. Hãy kéo mô hình vào bên trong ranh giới thửa đất.";
     public const string LandOutsideMany = "Có {0} mô hình đang nằm ngoài phần đất được phân bổ. Hãy kéo chúng vào bên trong ranh giới thửa đất.";
@@ -479,12 +474,6 @@ public static class NotificationTips
     public const string SaveKey = "save";
     public const string Save = "Đã lưu bản thiết kế. Hãy lưu thường xuyên để không mất các thay đổi.";
 
-    public const string ExportKey = "export";
-    public const string Export = "Bản thiết kế đã được tải xuống dưới dạng tệp .blueprint. Dùng \"Mở BTK khác\" để mở lại tệp này.";
-
-    public const string ImportKey = "import";
-    public const string Import = "Chọn một tệp .blueprint đã xuất trước đó để mở lại bản thiết kế. Bản thiết kế hiện tại sẽ được thay thế.";
-
     public const string LandKey = "land";
     public const string Land = "Chọn hình dạng thửa đất và nhập kích thước gần đúng (mét). Cạnh màu cam là mặt tiền (giáp đường): chọn hướng mặt tiền để kiểm tra phong thủy. Đất không vuông vức: nhấp vào một cạnh rồi nhấp chuột phải lên cạnh đó để chia, sau đó kéo các điểm tròn. Bật \"Thổ cư\" để khoanh vùng đất ở (màu đỏ): nhà chỉ được xây trong vùng này. Mô hình đặt sai chỗ sẽ nhấp nháy đỏ.";
 
@@ -494,5 +483,5 @@ public static class NotificationTips
     public const string ChooseHouseKey = "choose-house";
     public const string ChooseHouse = "Hãy bắt đầu bằng việc chọn một mẫu nhà trong mục \"Nhà ở\", sau đó thêm cây xanh, hàng rào và các vật trang trí xung quanh.";
 
-    public static readonly string[] AllKeys = { ResizeKey, RotateKey, DeleteKey, LockKey, SaveKey, ExportKey, ImportKey, ChooseHouseKey, LandKey, DirectionKey };
+    public static readonly string[] AllKeys = { ResizeKey, RotateKey, DeleteKey, LockKey, SaveKey, ChooseHouseKey, LandKey, DirectionKey };
 }

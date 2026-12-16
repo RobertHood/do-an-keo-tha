@@ -12,7 +12,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Restyles the scene UI to match the Suburbsim website (Plus Jakarta Sans, white rounded cards, soft shadows,
-/// ghost toolbar buttons, pill tabs and badges). Safe to run again: it only restyles, keeps every button's OnClick,
+/// round icon-only toolbar buttons with hover tooltips (UIToolbar), pill tabs and badges). Safe to run again: it only restyles, keeps every button's OnClick,
 /// and everything it does can be undone (Edit > Undo).
 /// Editor:  Tools > Suburbsim > Apply UI Theme
 /// CLI:     -executeMethod SuburbsimUITheme.ApplyFromCommandLine  (opens SampleScene, applies, saves)
@@ -43,8 +43,7 @@ public static class SuburbsimUITheme
     private static readonly Dictionary<string, string> IconMap = new Dictionary<string, string>
     {
         { "resize", "icon-resize" }, { "measure-512", "icon-measure" }, { "rotate", "icon-rotate" },
-        { "lock-outline-512", "icon-lock" }, { "delete", "icon-delete" }, { "save", "icon-save" },
-        { "export", "icon-export" }, { "import", "icon-import" }, { "yin-yang", "icon-yin-yang" },
+        { "lock-outline-512", "icon-lock" }, { "delete", "icon-delete" },
     };
 
     private const string CatalogTitle = "Thư viện mô hình";
@@ -261,7 +260,7 @@ public static class SuburbsimUITheme
 
     private static void StyleToolbar(RectTransform functions, float catalogWidth)
     {
-        const float buttonWidth = 84f, buttonHeight = 76f, padding = 8f, spacing = 4f, topGap = 16f;
+        const float topGap = 16f;
 
         Transform content = FindDeep(functions, "Content");
         if (content == null)
@@ -271,16 +270,10 @@ public static class SuburbsimUITheme
         }
 
         // Plain row of buttons instead of the grid (dividers need their own width)
-        foreach (Transform child in content.Cast<Transform>().ToList())
-        {
-            if (child.name == "_Divider") Undo.DestroyObjectImmediate(child.gameObject);
-        }
         RemoveComponent<GridLayoutGroup>(content.gameObject);
         RemoveComponent<ContentSizeFitter>(content.gameObject);
         HorizontalLayoutGroup row = GetOrAdd<HorizontalLayoutGroup>(content.gameObject);
         Record(row);
-        row.padding = new RectOffset((int)padding, (int)padding, (int)padding, (int)padding);
-        row.spacing = spacing;
         row.childAlignment = TextAnchor.MiddleCenter;
         row.childControlWidth = false;
         row.childControlHeight = false;
@@ -288,30 +281,17 @@ public static class SuburbsimUITheme
         row.childForceExpandHeight = false;
 
         List<Button> buttons = content.Cast<Transform>().Select(t => t.GetComponent<Button>()).Where(b => b != null).ToList();
-        int dividers = 0;
-        int lastGroup = -1;
-        foreach (Button button in buttons)
-        {
-            string method = GetFirstMethod(button.onClick);
-            int group = GetToolGroup(method);
-            if (lastGroup >= 0 && group != lastGroup)
-            {
-                CreateDivider(content, button.transform.GetSiblingIndex());
-                dividers++;
-            }
-            lastGroup = group;
-            StyleToolbarButton(button, method, buttonWidth, buttonHeight);
-        }
+        foreach (Button button in buttons) StyleToolbarButton(button, GetFirstMethod(button.onClick));
+
+        // Round icon-only buttons in groups, card sized to fit (the same layout the app applies at runtime)
+        Undo.RegisterFullObjectHierarchyUndo(functions.parent.gameObject, UndoName);
+        UIToolbar.Layout(functions, go => Undo.RegisterCreatedObjectUndo(go, UndoName));
 
         // White floating card centered over the 3D view (right of the catalog), hugging its buttons
-        float width = padding * 2 + buttons.Count * buttonWidth + dividers + (buttons.Count + dividers - 1) * spacing;
-        float height = buttonHeight + padding * 2;
-
         Record(functions);
         functions.anchorMin = functions.anchorMax = new Vector2(0.5f, 1f);
         functions.pivot = new Vector2(0.5f, 1f);
         functions.anchoredPosition = new Vector2(catalogWidth / 2f, -topGap);
-        functions.sizeDelta = new Vector2(width, height);
 
         StyleImage(functions.GetComponent<Image>(), round16, UIPalette.White, true);
         CreateShadowBehind(functions, 0.10f);
@@ -330,17 +310,14 @@ public static class SuburbsimUITheme
         }
         Stretch((RectTransform)content, 0, 0, 0, 0);
 
-        report.AppendLine($"- Toolbar: white card {width:0}x{height:0}, {buttons.Count} ghost buttons, {dividers} dividers, active / locked / delete states.");
+        Vector2 size = functions.sizeDelta;
+        report.AppendLine($"- Toolbar: white card {size.x:0}x{size.y:0}, {buttons.Count} round icon buttons with hover tooltips, grouped by dividers, active / locked / delete states.");
     }
 
-    private static void StyleToolbarButton(Button button, string method, float width, float height)
+    private static void StyleToolbarButton(Button button, string method)
     {
-        RectTransform rect = (RectTransform)button.transform;
-        Record(rect);
-        rect.sizeDelta = new Vector2(width, height);
-
         Image background = Or(button.targetGraphic as Image, button.GetComponent<Image>());
-        StyleImage(background, round12, UIPalette.Clear, true);
+        StyleImage(background, circle, UIPalette.Clear, true);
 
         Record(button);
         button.transition = Selectable.Transition.None; // ToolbarButtonState draws hover / pressed / active
@@ -348,6 +325,7 @@ public static class SuburbsimUITheme
         nav.mode = Navigation.Mode.None;
         button.navigation = nav;
 
+        // Size and position of the button, icon and label: UIToolbar.Layout
         Image icon = button.GetComponentsInChildren<Image>(true).FirstOrDefault(i => i != background && !i.name.StartsWith("_"));
         if (icon != null)
         {
@@ -360,19 +338,11 @@ public static class SuburbsimUITheme
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             icon.color = UIPalette.Neutral700;
-            SetRect((RectTransform)icon.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(0f, -10f), new Vector2(28f, 28f));
         }
 
-        TMP_Text label = button.GetComponentInChildren<TMP_Text>(true);
-        if (label != null)
-        {
-            StyleText(label, fontSemiBold, 12f, UIPalette.Neutral700, TextAlignmentOptions.Top, true, 9f);
-            Record(label);
-            label.lineSpacing = -12f;
-            SetRect((RectTransform)label.transform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(0f, 5f), new Vector2(-6f, 31f));
-        }
+        // The label is hidden: its text is the hover tooltip
+        TMP_Text label = button.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.name != ToolbarButtonState.GlyphName);
+        if (label != null) StyleText(label, fontSemiBold, 12f, UIPalette.Neutral700, TextAlignmentOptions.Center, false, 0f);
 
         ToolbarButtonState.Tool tool = ToolbarButtonState.Tool.None;
         switch (method)
@@ -383,43 +353,20 @@ public static class SuburbsimUITheme
             case "ToggleSelectedModelLock": tool = ToolbarButtonState.Tool.Lock; break;
             case "DeleteSelectedModel": tool = ToolbarButtonState.Tool.Delete; break;
         }
+        switch (button.name)
+        {
+            case "LandButton": tool = ToolbarButtonState.Tool.Land; break;
+            case "PlanViewButton": tool = ToolbarButtonState.Tool.PlanView; break;
+            case ViewportEnvironmentMode.ButtonName: tool = ToolbarButtonState.Tool.GridMode; break;
+        }
         bool needsSelection = tool == ToolbarButtonState.Tool.Resize || tool == ToolbarButtonState.Tool.Rotate ||
                               tool == ToolbarButtonState.Tool.Lock || tool == ToolbarButtonState.Tool.Delete;
 
         ToolbarButtonState state = GetOrAdd<ToolbarButtonState>(button.gameObject);
         Record(state);
-        state.Configure(tool, needsSelection, tool == ToolbarButtonState.Tool.Delete, background, icon, label);
+        state.Configure(tool, needsSelection, tool == ToolbarButtonState.Tool.Delete, background,
+            tool == ToolbarButtonState.Tool.PlanView ? null : icon, label); // The 2D view button shows a text glyph
         EditorUtility.SetDirty(state);
-    }
-
-    private static int GetToolGroup(string method)
-    {
-        switch (method)
-        {
-            case "ToggleResizeMode":
-            case "ToggleMeasureMode":
-            case "ToggleRotateMode":
-                return 0;
-            case "ToggleSelectedModelLock":
-            case "DeleteSelectedModel":
-                return 1;
-            case "Save":
-            case "Export":
-            case "Import":
-                return 2;
-            default:
-                return 3;
-        }
-    }
-
-    private static void CreateDivider(Transform parent, int siblingIndex)
-    {
-        GameObject divider = CreateUIObject("_Divider", parent);
-        divider.transform.SetSiblingIndex(siblingIndex);
-        ((RectTransform)divider.transform).sizeDelta = new Vector2(1f, 44f);
-        Image image = divider.AddComponent<Image>();
-        image.color = UIPalette.Neutral200;
-        image.raycastTarget = false;
     }
 
     // ---------------------------------------------------------------- catalog

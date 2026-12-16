@@ -5,9 +5,10 @@ using UnityEngine;
 /// Spawns 3D models onto the field for visualization and manipulation.
 /// Features:
 /// - Spawn prefabs via UI Buttons (by direct reference, by index, or by name).
-/// - Smart placement: spawns in front of the camera (raycast center) when user has navigated away,
-///   or defaults to the origin (0, 1, 0) when visible/preferred.
-/// - Open-space collision avoidance: searches in an outward spiral so models never spawn inside each other.
+/// - Smart placement: spawns where the camera looks (or at the origin, see placement), on the plot of land
+///   (houses: in the thổ cư).
+/// - Open-space search: the new model's real footprint (after scaling) must not overlap the placed models' footprints
+///   (plus a gap), and must stay inside the plot. Searches outward in rings, as far as the plot is big.
 /// - Auto-aligns models flush with the ground.
 /// </summary>
 public class SpawnInModel : MonoBehaviour
@@ -35,29 +36,20 @@ public class SpawnInModel : MonoBehaviour
 
     [Header("Placement Settings")]
     [Tooltip("How to determine where new models should spawn.")]
-    [SerializeField] private PlacementPreference placementMode = PlacementPreference.OriginIfVisible;
+    [SerializeField] private PlacementPreference placement = PlacementPreference.CameraViewCenter;
 
     [Tooltip("Default anchor point on the ground (e.g. center of the field).")]
     [SerializeField] private Vector3 defaultOrigin = new Vector3(0f, 0f, 0f);
 
-    [Tooltip("Layer mask for the flat ground/floor.")]
-    [SerializeField] private LayerMask groundLayer = ~0;
-
-    [Tooltip("Layer mask for existing models/obstacles to avoid overlapping.")]
-    [SerializeField] private LayerMask obstacleLayer = ~0;
-
     [Header("Open Space Search")]
-    [Tooltip("Clearance radius required around each model.")]
-    [SerializeField] private float clearanceRadius = 1.0f;
+    [Tooltip("Gap kept between the new model's footprint and the placed models' footprints (m).")]
+    [SerializeField] private float padding = 0.8f;
 
-    [Tooltip("Step distance when searching outward for free space.")]
+    [Tooltip("Smallest step between search rings (m). Bigger models search in bigger steps.")]
     [SerializeField] private float searchStep = 1.2f;
 
-    [Tooltip("Maximum distance from the target point to search for open space.")]
+    [Tooltip("Smallest search distance from the target point (m). The search reaches across the whole plot when it is bigger.")]
     [SerializeField] private float maxSearchRadius = 15f;
-
-    [Tooltip("Number of radial points checked per search ring.")]
-    [SerializeField] private int pointsPerRing = 10;
 
     [Header("Camera Reference")]
     [Tooltip("Main camera reference. If empty, Camera.main is used.")]
@@ -128,16 +120,25 @@ public class SpawnInModel : MonoBehaviour
 
         PriceCatalog catalog = ModelEstPrice.Instance != null ? ModelEstPrice.Instance.Catalog : null;
         bool house = LandBoundary.IsHouse(catalog != null ? catalog.FindEntry(prefab.name) : null);
-        Vector3 spawnPosition = CalculateSpawnPosition(house);
-        GameObject instance = Instantiate(prefab, spawnPosition, Quaternion.identity, modelsContainer);
+        Vector3 target = CalculateTargetPoint(house);
+        GameObject instance = Instantiate(prefab, target, Quaternion.identity, modelsContainer);
         instance.name = prefab.name;
 
-        // Apply scale multiplier or target height before aligning bounds
+        // Scale first, so the search below uses the model's real size
         ApplyScale(instance, prefab);
+
+        // Footprint on the ground (XZ) and where it sits relative to the model's pivot
+        Rect footprint = FootprintRect(instance);
+        Vector3 pivotToCenter = new Vector3(footprint.center.x - target.x, 0f, footprint.center.y - target.z);
+        Vector2 half = footprint.size * 0.5f;
+
+        // Centre the footprint on the free spot
+        Vector3 spot = FindNearestOpenSpace(target, half, house);
+        instance.transform.position = new Vector3(spot.x, target.y, spot.z) - pivotToCenter;
 
         // Ensure the model sits flush on the ground based on its bounds (or sunk / raised by the catalog's rule)
         float heightOffset = ModelTransforms.CatalogGroundOffset(prefab.name);
-        AlignToBoundsBottom(instance, spawnPosition.y + heightOffset);
+        AlignToBoundsBottom(instance, spot.y + heightOffset);
 
         // Ensure the model has a collider so mouse clicks can hit and drag it
         EnsureCollider(instance);
@@ -368,16 +369,16 @@ public class SpawnInModel : MonoBehaviour
     }
 
     /// <summary>
-    /// Calculates the ideal open spawn position considering the camera and existing objects.
+    /// Where the camera / origin rule wants the new model, moved onto the plot (houses: into the thổ cư).
     /// </summary>
-    private Vector3 CalculateSpawnPosition(bool house = false)
+    private Vector3 CalculateTargetPoint(bool house)
     {
         Vector3 candidatePos = defaultOrigin;
         UnityEngine.Camera cam = targetCamera != null ? targetCamera : UnityEngine.Camera.main;
 
         bool shouldUseCameraRay = false;
 
-        switch (placementMode)
+        switch (placement)
         {
             case PlacementPreference.CameraViewCenter:
                 shouldUseCameraRay = true;
@@ -389,7 +390,7 @@ public class SpawnInModel : MonoBehaviour
                 {
                     Vector3 viewPos = cam.WorldToViewportPoint(defaultOrigin);
                     bool isOriginVisible = viewPos.z > 0 && viewPos.x >= 0f && viewPos.x <= 1f && viewPos.y >= 0f && viewPos.y <= 1f;
-                    
+
                     // If origin is off-screen (user moved away), use the camera raycast
                     shouldUseCameraRay = !isOriginVisible;
                 }
@@ -438,69 +439,131 @@ public class SpawnInModel : MonoBehaviour
             candidatePos = new Vector3(center.x, GroundSurface.HeightAt(center, candidatePos.y), center.z);
         }
 
-        // Find nearest open space around candidatePos to avoid overlapping existing models
-        return FindNearestOpenSpace(candidatePos);
+        return candidatePos;
     }
 
     /// <summary>
-    /// Performs an outward spiral search to find a clear location free of obstacles.
+    /// The free spot nearest to center for a footprint of the given half size (XZ), searched in rings out to the far
+    /// side of the plot. A spot is free when the footprint (plus the gap) overlaps no placed model and lies inside
+    /// the plot (houses: inside the thổ cư while it is on).
+    /// - Nothing free on the plot: the nearest free spot off the plot (the plot shows it as outside);
+    ///   a house stays at center instead, since it may not be built outside the thổ cư.
+    /// - Nothing free at all: center.
     /// </summary>
-    private Vector3 FindNearestOpenSpace(Vector3 center)
+    private Vector3 FindNearestOpenSpace(Vector3 center, Vector2 half, bool house)
     {
-        // 1. Check if the center position itself is already open
-        if (IsOpenSpace(center))
-        {
-            return center;
-        }
+        LandBoundary land = LandBoundary.Instance;
+        List<Rect> placed = PlacedFootprints();
 
-        // 2. Outward spiral rings
-        float currentRadius = searchStep;
-        while (currentRadius <= maxSearchRadius)
-        {
-            int samples = Mathf.Max(6, Mathf.RoundToInt(pointsPerRing * (currentRadius / searchStep)));
-            float angleStep = 360f / samples;
+        float step = Mathf.Clamp(Mathf.Min(half.x, half.y), Mathf.Max(0.25f, searchStep), 4f);
+        float radius = Mathf.Max(maxSearchRadius, PlotReach(land, center) + Mathf.Max(half.x, half.y));
 
+        if (Search(center, half, step, radius, placed, land, house, true, out Vector3 spot)) return spot;
+        if (!house && Search(center, half, step, radius, placed, land, house, false, out spot)) return spot;
+        return center;
+    }
+
+    private bool Search(Vector3 center, Vector2 half, float step, float radius, List<Rect> placed, LandBoundary land,
+                        bool house, bool onPlot, out Vector3 spot)
+    {
+        spot = center;
+        if (IsOpenSpace(center, half, placed, land, house, onPlot)) return true;
+
+        for (float r = step; r <= radius + 0.001f; r += step)
+        {
+            int samples = Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * r / step));
+            float start = Random.value * Mathf.PI * 2f; // Spread repeated spawns around instead of always east first
             for (int i = 0; i < samples; i++)
             {
-                float angle = i * angleStep * Mathf.Deg2Rad;
-                Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * currentRadius;
-                Vector3 testPos = center + offset;
-
-                // Snap test position to the ground height there
-                testPos.y = GroundSurface.HeightAt(testPos, testPos.y);
-
-                if (IsOpenSpace(testPos))
-                {
-                    return testPos;
-                }
+                float angle = start + i * Mathf.PI * 2f / samples;
+                Vector3 test = center + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * r;
+                if (!IsOpenSpace(test, half, placed, land, house, onPlot)) continue;
+                test.y = GroundSurface.HeightAt(test, center.y);
+                spot = test;
+                return true;
             }
-
-            currentRadius += searchStep;
         }
-
-        // If the entire search area is packed, fall back to center with a minor offset
-        return center + new Vector3(Random.Range(-0.5f, 0.5f), 0f, Random.Range(-0.5f, 0.5f));
+        return false;
     }
 
     /// <summary>
-    /// Returns true if no colliders on the obstacleLayer intersect the sphere at the given position.
+    /// True if a footprint centred at position (half size in XZ) keeps the gap to every placed model and, when
+    /// onPlot is set, lies inside the plot (and inside the thổ cư for a house).
+    /// Uses the models' footprints, not physics layers, so the check doesn't depend on layer setup.
     /// </summary>
-    private bool IsOpenSpace(Vector3 position)
+    private bool IsOpenSpace(Vector3 position, Vector2 half, List<Rect> placed, LandBoundary land, bool house, bool onPlot)
     {
-        // Sphere check slightly raised above ground
-        Vector3 checkPos = position + Vector3.up * (clearanceRadius * 0.5f);
-        Collider[] hits = Physics.OverlapSphere(checkPos, clearanceRadius, obstacleLayer);
-
-        foreach (var col in hits)
+        Rect padded = new Rect(position.x - half.x - padding, position.z - half.y - padding,
+                               (half.x + padding) * 2f, (half.y + padding) * 2f);
+        foreach (Rect other in placed)
         {
-            // Ignore ground colliders during obstacle checks
-            if ((groundLayer.value & (1 << col.gameObject.layer)) == 0)
-            {
-                return false;
-            }
+            if (padded.Overlaps(other)) return false;
         }
 
+        if (!onPlot || land == null) return true;
+        bool inResidential = house && land.HasResidential;
+        for (int i = 0; i < 8; i++)
+        {
+            // Corners and edge midpoints of the footprint
+            float sx = i < 4 ? (i == 0 || i == 3 ? -1f : 1f) : (i == 4 ? -1f : i == 5 ? 1f : 0f);
+            float sz = i < 4 ? (i < 2 ? -1f : 1f) : (i == 6 ? -1f : i == 7 ? 1f : 0f);
+            Vector3 p = new Vector3(position.x + sx * half.x, position.y, position.z + sz * half.y);
+            if (inResidential ? !land.ResidentialContainsPoint(p) : !land.ContainsPoint(p)) return false;
+        }
         return true;
+    }
+
+    /// <summary>
+    /// Ground footprints (XZ rectangles) of the placed models.
+    /// </summary>
+    private static List<Rect> PlacedFootprints()
+    {
+        List<Rect> rects = new List<Rect>();
+        Vector3[] corners = new Vector3[4];
+        foreach (DraggableModel model in ModelTransforms.All())
+        {
+            model.GetFootprint(corners);
+            float minX = corners[0].x, maxX = minX, minZ = corners[0].z, maxZ = minZ;
+            for (int i = 1; i < 4; i++)
+            {
+                minX = Mathf.Min(minX, corners[i].x);
+                maxX = Mathf.Max(maxX, corners[i].x);
+                minZ = Mathf.Min(minZ, corners[i].z);
+                maxZ = Mathf.Max(maxZ, corners[i].z);
+            }
+            rects.Add(Rect.MinMaxRect(minX, minZ, maxX, maxZ));
+        }
+        return rects;
+    }
+
+    /// <summary>
+    /// Distance from center to the plot's farthest corner (0 without a plot).
+    /// </summary>
+    private static float PlotReach(LandBoundary land, Vector3 center)
+    {
+        float reach = 0f;
+        if (land == null) return reach;
+        foreach (Vector3 corner in land.Corners)
+        {
+            reach = Mathf.Max(reach, Vector2.Distance(new Vector2(corner.x, corner.z), new Vector2(center.x, center.z)));
+        }
+        return reach;
+    }
+
+    /// <summary>
+    /// The model's footprint on the ground: the XZ extent of its renderers (world space).
+    /// </summary>
+    private static Rect FootprintRect(GameObject instance)
+    {
+        Renderer[] renderers = instance.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0)
+        {
+            Vector3 p = instance.transform.position;
+            return new Rect(p.x - 0.5f, p.z - 0.5f, 1f, 1f);
+        }
+        Bounds b = renderers[0].bounds;
+        for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+        return Rect.MinMaxRect(b.min.x, b.min.z, b.max.x, b.max.z);
     }
 
     /// <summary>
@@ -587,7 +650,7 @@ public class SpawnInModel : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(defaultOrigin + Vector3.up * 0.5f, clearanceRadius);
+        Gizmos.DrawWireSphere(defaultOrigin + Vector3.up * 0.5f, padding);
     }
 #endif
 }

@@ -21,6 +21,7 @@ public class UIKit : ScriptableObject
     public Sprite circle;
     public Sprite shadow16;
     public Sprite landIcon;
+    public Sprite gridIcon;
 
     public TMP_FontAsset regular;
     public TMP_FontAsset semiBold;

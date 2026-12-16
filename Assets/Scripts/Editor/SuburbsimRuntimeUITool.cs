@@ -3,12 +3,15 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
 /// Builds the UI that would otherwise be created when Play starts into the open scene, so it can be seen and
 /// arranged in the editor:
 /// - the land panel (inside the Canvas child "Land Settings") and the "Thửa đất" toolbar button (UILandBoundary),
-/// - the "Xem 2D" toolbar button (PlanView),
+/// - the "Xem 2D" toolbar button (PlanView) and the "Lưới tọa độ" one (ViewportEnvironmentMode),
+/// - the toolbar layout (UIToolbar): round icon buttons in groups, card sized to fit. The buttons the web app's navbar
+///   already has are removed: save / export / open a blueprint, and the old feng shui check ("Yin Yang"),
 /// - the compass in the top-right corner (Canvas child "Compass", UICompass),
 /// - the "Thư viện mô hình" button that brings the item catalog back after it is hidden (Canvas child "Show Catalog").
 /// Parts that already exist are left alone; delete one and run the menu again to rebuild it.
@@ -72,6 +75,38 @@ public static class SuburbsimRuntimeUITool
                 : "- 2D view button: \"Xem 2D\" added to the toolbar after \"Thửa đất\".");
         }
 
+        // "Lưới tọa độ" toolbar button (ViewportEnvironmentMode), right after "Xem 2D"
+        bool hadGridButton = FindDeep(canvas.transform, ViewportEnvironmentMode.ButtonName) != null;
+        if (ViewportEnvironmentMode.BuildToolbarButton(canvas) == null)
+        {
+            report.Add("- Grid mode button: no toolbar (\"Functions/Viewport/Content\") with a button to copy was found.");
+        }
+        else
+        {
+            report.Add(hadGridButton
+                ? $"- Grid mode button: already in the toolbar (delete \"{ViewportEnvironmentMode.ButtonName}\" to rebuild)."
+                : "- Grid mode button: \"Lưới tọa độ\" added to the toolbar after \"Xem 2D\".");
+        }
+
+        // Toolbar: drop the buttons the web app's navbar already has, then lay it out (dividers are rebuilt)
+        RectTransform functions = UIToolbar.FindFunctions(canvas.transform);
+        Transform content = functions != null ? functions.Find("Viewport/Content") : null;
+        if (content != null)
+        {
+            List<string> removed = new List<string>();
+            foreach (Transform child in content.Cast<Transform>().ToList())
+            {
+                bool divider = child.name == UIToolbar.DividerName;
+                if (!divider && !(child.TryGetComponent(out Button button) && IsHandledByWebApp(button))) continue;
+                if (!divider) removed.Add(child.name);
+                Undo.DestroyObjectImmediate(child.gameObject);
+            }
+            UIToolbar.Layout(functions);
+            report.Add(removed.Count > 0
+                ? $"- Toolbar: removed {string.Join(", ", removed)} (the web app's navbar has them); laid out as round icon buttons in groups."
+                : "- Toolbar: laid out as round icon buttons in groups.");
+        }
+
         // Compass
         UICompass compass = Object.FindAnyObjectByType<UICompass>(FindObjectsInactive.Include);
         if (compass != null && !(compass.transform is RectTransform))
@@ -118,8 +153,23 @@ public static class SuburbsimRuntimeUITool
 
         EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);
         report.Add("");
-        report.Add("Move and restyle them as you like, then save the scene (Ctrl+S). The land panel is hidden when Play starts and opens with the \"Thửa đất\" button.");
+        report.Add("Move and restyle them as you like, then save the scene (Ctrl+S); the toolbar stays exactly as saved when Play starts. The land panel is hidden when Play starts and opens with the \"Thửa đất\" button.");
         EditorUtility.DisplayDialog("Suburbsim UI", string.Join("\n", report), "OK");
+    }
+
+    /// <summary>
+    /// Toolbar buttons whose job the web app's navbar does: save, export and open a blueprint (Lưu / Xuất / Mở BTK),
+    /// and the old feng shui button ("Yin Yang", replaced by the web app's "Phong thủy AI").
+    /// </summary>
+    private static bool IsHandledByWebApp(Button button)
+    {
+        if (button.name == "Yin Yang") return true;
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+        {
+            string method = button.onClick.GetPersistentMethodName(i);
+            if (method == "Save" || method == "Export" || method == "Import") return true;
+        }
+        return false;
     }
 
     private static Transform FindDeep(Transform root, string name)

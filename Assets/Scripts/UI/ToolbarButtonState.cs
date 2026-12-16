@@ -10,14 +10,18 @@ using UnityEngine.UI;
 /// - amber look on the lock button while the selected model is locked,
 /// - red hover for destructive buttons (delete),
 /// - dimmed when the tool needs a selected model and none is selected (it can still be clicked and
-///   then explains, through the notification box, that a model must be selected).
+///   then explains, through the notification box, that a model must be selected),
+/// - the button's name (its hidden label) in a tooltip under it while hovered (see UITooltip).
+/// The icon, or a text glyph child named "Glyph" (the "2D" / "3D" of the 2D view button), takes the state color.
 /// Added and configured by Tools > Suburbsim > Apply UI Theme.
 /// </summary>
 [AddComponentMenu("UI/Toolbar Button State")]
 [RequireComponent(typeof(Button))]
 public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    public enum Tool { None, Resize, Rotate, Measure, Lock, Delete, Land, PlanView }
+    public enum Tool { None, Resize, Rotate, Measure, Lock, Delete, Land, PlanView, GridMode }
+
+    public const string GlyphName = "Glyph";
 
     [SerializeField] private Tool tool = Tool.None;
 
@@ -36,6 +40,13 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     private bool hovered;
     private bool pressed;
+    private TMP_Text glyph;
+    private bool glyphSearched;
+
+    /// <summary>
+    /// Text of the hover tooltip: the button's (hidden) label.
+    /// </summary>
+    public string TooltipText => label != null && !string.IsNullOrEmpty(label.text) ? label.text : name;
 
     public void Configure(Tool newTool, bool requiresSelection, bool isDestructive, Image backgroundImage, Image iconImage, TMP_Text labelText)
     {
@@ -45,6 +56,8 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
         background = backgroundImage;
         icon = iconImage;
         label = labelText;
+        glyph = null;
+        glyphSearched = false;
         Apply();
     }
 
@@ -52,15 +65,27 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
     {
         hovered = false;
         pressed = false;
+        UITooltip.Hide(this);
     }
 
     private void LateUpdate()
     {
         Apply();
+        if (hovered) UITooltip.SetText(this, TooltipText);
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => hovered = true;
-    public void OnPointerExit(PointerEventData eventData) { hovered = false; pressed = false; }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        hovered = true;
+        UITooltip.Show(this, (RectTransform)transform, TooltipText);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        hovered = false;
+        pressed = false;
+        UITooltip.Hide(this);
+    }
     public void OnPointerDown(PointerEventData eventData) => pressed = true;
     public void OnPointerUp(PointerEventData eventData) => pressed = false;
 
@@ -107,6 +132,8 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
         if (background != null && background.color != bg) background.color = bg;
         if (icon != null && icon.color != fg) icon.color = fg;
         if (label != null && label.color != fg) label.color = fg;
+        TMP_Text g = Glyph();
+        if (g != null && g.color != fg) g.color = fg;
     }
 
     private bool IsActive()
@@ -118,7 +145,21 @@ public class ToolbarButtonState : MonoBehaviour, IPointerEnterHandler, IPointerE
             case Tool.Measure: return ModelMeasureDistance.Instance != null && ModelMeasureDistance.Instance.IsMeasureModeActive;
             case Tool.Land: return UILandBoundary.Instance != null && UILandBoundary.Instance.IsOpen;
             case Tool.PlanView: return PlanView.Is2D;
+            case Tool.GridMode: return ViewportEnvironmentMode.IsGridMode;
             default: return false;
         }
+    }
+
+    private TMP_Text Glyph()
+    {
+        if (glyph == null && !glyphSearched)
+        {
+            glyphSearched = true;
+            foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.name == GlyphName) { glyph = text; break; }
+            }
+        }
+        return glyph;
     }
 }

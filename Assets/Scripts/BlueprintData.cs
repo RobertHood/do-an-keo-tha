@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Serializable snapshot of the whole environment. Stored by BlueprintSave (via IBlueprintStorage),
-/// written to .blueprint files by BlueprintExport, and rebuilt into the scene by BlueprintExport.Import().
+/// Serializable snapshot of the whole environment. Stored by BlueprintSave (via IBlueprintStorage) and rebuilt
+/// into the scene by BlueprintExport.ApplyToScene().
 /// The metadata fields map 1:1 to a database record when blueprints move to a web backend.
 /// </summary>
 [Serializable]

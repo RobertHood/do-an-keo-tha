@@ -22,6 +22,7 @@ MonoBehaviour:
   circle: {fileID: 21300000, guid: 7fc93109ce120ee4c808237b1c94c565, type: 3}
   shadow16: {fileID: 21300000, guid: 15e8ccc944d4c0545b8d4f24a37d3b13, type: 3}
   landIcon: {fileID: 21300000, guid: 5d1a7c3e9b2f4e6a8c0d1e2f3a4b5c6d, type: 3}
+  gridIcon: {fileID: 21300000, guid: 8e2b4d6f0a1c4e3b9d5f7a2c4e6b8d0f, type: 3}
   regular: {fileID: 11400000, guid: 42e8338cb0533ca4699a6a29f4133cf3, type: 2}
   semiBold: {fileID: 11400000, guid: 2253df0046407b9478f306c5764b1489, type: 2}
   bold: {fileID: 11400000, guid: 6a4ff5937f9f3d64a9e5ab992feb4f0e, type: 2}

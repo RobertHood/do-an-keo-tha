@@ -1,0 +1,4 @@
+Ground textures (all CC0 1.0 / public domain, no attribution required):
+- Grass004, Grass001, Ground037: ambientCG.com (https://ambientcg.com) - 1K JPG, Color + NormalGL
+- BrownMudDry (brown_mud_dry): Poly Haven (https://polyhaven.com/a/brown_mud_dry) - 1K JPG, diffuse + nor_gl
+Used by Tools > Suburbsim > Build Ground Terrain (terrain layers in Layers/).

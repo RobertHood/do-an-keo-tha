@@ -165,7 +165,6 @@ public class PlanView : MonoBehaviour
 
     private void LateUpdate()
     {
-        SyncButtonGlyph();
         if (!active) return;
 
         // Escape hatch if something else turned the camera back to 3D
@@ -334,12 +333,12 @@ public class PlanView : MonoBehaviour
 
     /// <summary>
     /// The "Xem 2D" toolbar button (the toolbar child "PlanViewButton"). If the toolbar doesn't have it yet, a toolbar
-    /// button is cloned into it, right after the "Thửa đất" button, and the toolbar is widened to fit.
+    /// button is cloned into it, right after the "Thửa đất" button, and the toolbar is laid out again (UIToolbar).
     /// Also called by Tools > Suburbsim > Build Land Panel and Compass to build it into the scene in the editor.
     /// </summary>
     public static Button BuildToolbarButton(Canvas canvas)
     {
-        RectTransform toolbar = canvas != null ? FindChild(canvas.transform, "Functions") : null;
+        RectTransform toolbar = canvas != null ? UIToolbar.FindFunctions(canvas.transform) : null;
         Transform row = toolbar != null ? toolbar.Find("Viewport/Content") : null;
         if (row == null) return null;
 
@@ -369,23 +368,19 @@ public class PlanView : MonoBehaviour
         if (icon != null)
         {
             icon.enabled = false;
-            TextMeshProUGUI glyph = UIBuild.Text(icon.transform, GlyphName, "2D", 14f, UIPalette.Neutral700, UIBuild.Weight.Bold, TextAlignmentOptions.Center);
+            TextMeshProUGUI glyph = UIBuild.Text(icon.transform, GlyphName, "2D", 12f, UIPalette.Neutral700, UIBuild.Weight.Bold, TextAlignmentOptions.Center);
             UIBuild.Stretch(glyph.rectTransform, -6f, -6f, -2f, -2f);
         }
 
+        // ToolbarButtonState colors the glyph with the icon color
         clone.GetComponent<ToolbarButtonState>().Configure(ToolbarButtonState.Tool.PlanView, false, false, clone.GetComponent<Image>(), null, label);
 
-        HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-        float spacing = layout != null ? layout.spacing : 4f;
-        float added = ((RectTransform)clone.transform).sizeDelta.x + spacing;
-        toolbar.sizeDelta += new Vector2(added, 0f);
-        RectTransform shadow = FindChild(canvas.transform, "_Functions Shadow");
-        if (shadow != null) shadow.sizeDelta += new Vector2(added, 0f);
+        UIToolbar.Layout(toolbar);
         return button;
     }
 
     private const string ButtonName = "PlanViewButton";
-    private const string GlyphName = "Glyph";
+    private const string GlyphName = ToolbarButtonState.GlyphName;
 
     /// <summary>
     /// Connects the toolbar button (at runtime; the scene object carries no saved listener).
@@ -408,19 +403,5 @@ public class PlanView : MonoBehaviour
     {
         if (buttonLabel != null) buttonLabel.text = active ? "Xem 3D" : "Xem 2D";
         if (buttonGlyph != null) buttonGlyph.text = active ? "3D" : "2D";
-    }
-
-    private void SyncButtonGlyph()
-    {
-        if (buttonGlyph != null && buttonLabel != null && buttonGlyph.color != buttonLabel.color) buttonGlyph.color = buttonLabel.color;
-    }
-
-    private static RectTransform FindChild(Transform root, string name)
-    {
-        foreach (RectTransform rect in root.GetComponentsInChildren<RectTransform>(true))
-        {
-            if (rect.name == name) return rect;
-        }
-        return null;
     }
 }
